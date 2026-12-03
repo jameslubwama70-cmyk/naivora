@@ -1753,13 +1753,22 @@ window.addEventListener("load", () => {
 });
 </script>
 
-    <script src="https://puter.com"></script>
+   <script src="https://puter.com"></script>
 <script>
 (function () {
   const IMAGE_TRIGGER = /^(?:\/image|\/img|(?:please\s+)?(?:generate|create|make|draw|paint|design|render)\s+(?:me\s+)?(?:an?\s+)?(?:image|picture|photo|illustration|artwork|drawing|logo)\s*(?:of|showing|with)?)\s+(.+)$/i;
 
+  function getAuthToken() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("naivora.user.v1") || "null");
+      return saved && saved.token ? saved.token : "";
+    } catch {
+      return "";
+    }
+  }
+
   async function generateDualImage(prompt, statusEl) {
-    // 1. Primary: Puter.js
+    // 1. Primary: Puter.js (Client-side AI)
     try {
       if (statusEl) statusEl.textContent = "Generating image with Puter AI...";
       if (typeof puter !== "undefined" && puter.ai && typeof puter.ai.txt2img === "function") {
@@ -1769,47 +1778,34 @@ window.addEventListener("load", () => {
         }
       }
     } catch (err) {
-      console.warn("Puter.js unavailable, falling back to AI Horde:", err);
+      console.warn("Puter.js unavailable, falling back to NAIVORA /api/image (AI Horde):", err);
     }
 
-    // 2. Fallback: AI Horde (Official aihorde.net v2 endpoint)
-    if (statusEl) statusEl.textContent = "Generating with AI Horde (15–40s)...";
-    const startRes = await fetch("https://aihorde.net", {
+    // 2. Fallback: NAIVORA Backend (/api/image -> Cloudflare / AI Horde)
+    if (statusEl) statusEl.textContent = "Generating via NAIVORA AI Horde (15–40s)...";
+    const token = getAuthToken();
+    if (!token) {
+      throw new Error("Please sign in or continue as Guest first to generate images.");
+    }
+
+    const res = await fetch("/api/image", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "apikey": "0000000000",
-        "Client-Agent": "NAIVORA:2.0:jameslubwama70"
+        "Authorization": "Bearer " + token
       },
-      body: JSON.stringify({
-        prompt: prompt,
-        params: { width: 512, height: 512, steps: 20, n: 1 }
-      })
+      body: JSON.stringify({ prompt })
     });
-    const startData = await startRes.json();
-    if (!startData.id) throw new Error(startData.message || "AI Horde request failed.");
 
-    for (let i = 0; i < 40; i++) {
-      await new Promise((r) => setTimeout(r, 3000));
-      const checkRes = await fetch("https://aihorde.net" + startData.id, {
-        headers: { "Client-Agent": "NAIVORA:2.0:jameslubwama70" }
-      });
-      const checkData = await checkRes.json();
-      if (statusEl && typeof checkData.wait_time === "number") {
-        statusEl.textContent = "AI Horde generating... (~" + checkData.wait_time + "s left)";
-      }
-      if (checkData.done) {
-        const statusRes = await fetch("https://aihorde.net" + startData.id, {
-          headers: { "Client-Agent": "NAIVORA:2.0:jameslubwama70" }
-        });
-        const statusData = await statusRes.json();
-        const gen = statusData.generations && statusData.generations[0];
-        if (!gen || !gen.img) throw new Error("AI Horde returned no image.");
-        const src = gen.img.startsWith("http") ? gen.img : "data:image/webp;base64," + gen.img;
-        return { src, provider: "AI Horde" };
-      }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success || !data.imageData) {
+      throw new Error(data.error || "Image generation failed (" + res.status + ").");
     }
-    throw new Error("Image generation timed out. Please try again.");
+
+    return {
+      src: data.imageData,
+      provider: data.provider || "AI Horde"
+    };
   }
 
   async function runChatImageGeneration(rawText, prompt) {
@@ -1887,6 +1883,9 @@ window.addEventListener("load", () => {
   });
 })();
 </script>
+</body>
+</html>
+
 
 </body>
 </html>
