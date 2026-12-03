@@ -17,7 +17,9 @@ const imageUsage = require("./services/image-usage");
 const imageStorage = require("./providers/r2-storage");
 const { randomUUID } = require("crypto");
 const db = require("./database/db");
+
 const createTeamsRouter = require("./routes/teams");
+const youtubeRouter = require("./routes/youtube");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
