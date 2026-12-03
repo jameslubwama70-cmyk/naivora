@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080711">
+<title>Teams | NAIVORA</title>
+<style>
+:root{--bg:#080711;--panel:#100e1d;--panel2:#151226;--line:#292540;--text:#f7f5ff;--muted:#928cae;--purple:#9b55ff;--blue:#6558f5;--cyan:#22d9ed;--green:#45d6a0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.layout{min-height:100dvh;width:100%;display:flex}
+.sidebar{width:245px;flex:none;background:#0c0a17;border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column}
+.brand{font-size:25px;font-weight:900;letter-spacing:.5px;background:linear-gradient(90deg,#b34cff,#7162ff,#24d9ed);background-clip:text;-webkit-background-clip:text;color:transparent;padding:0 12px 34px}
+.workspace-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:800;padding:0 12px 12px}
+.nav{display:flex;align-items:center;gap:12px;padding:12px;border:0;border-radius:11px;background:transparent;color:#b9b4cd;text-align:left;width:100%;margin:3px 0;font-size:13px}
+.nav svg{width:19px;height:19px;flex:none}
+.nav:hover,.nav.active{background:#211737;color:white}
+.nav.active svg{color:#b783ff}
+.sidebar-bottom{margin-top:auto}
+.back-link{display:flex;align-items:center;gap:10px;padding:13px 12px;color:var(--muted);text-decoration:none;font-size:13px}
+.back-link:hover{color:white}
+.main{min-width:0;min-height:100dvh;flex:1;padding:30px clamp(18px,4vw,48px);max-width:none;margin:0;width:auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:35px}
+.crumb{font-size:12px;color:var(--muted)}
+.crumb b{color:#fff;font-weight:600}
+.top-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{height:39px;width:39px;border:1px solid var(--line);background:var(--panel);color:white;border-radius:11px;display:grid;place-items:center}
+.icon-btn svg{width:18px;height:18px}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#9b55ff,#4b4bdc);font-size:13px;font-weight:800}
+.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:27px}
+.eyebrow{color:#b58aff;font-size:10px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;margin-bottom:10px}
+h1{font-size:clamp(28px,4vw,39px);letter-spacing:-1.2px;margin:0 0 9px}
+.subtitle{color:var(--muted);font-size:14px;line-height:1.6;margin:0}
+.primary{border:0;border-radius:11px;padding:12px 17px;color:white;font-weight:700;font-size:13px;background:linear-gradient(110deg,#9b48ed,#6155ed);box-shadow:0 7px 24px #7942dc30;white-space:nowrap}
+.primary:hover{filter:brightness(1.12)}
+.primary svg{width:16px;height:16px;vertical-align:middle;margin-right:6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:29px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px}
+.stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px}
+.stat-icon{width:33px;height:33px;border-radius:10px;background:#8f51e51c;color:#b88aff;display:grid;place-items:center}
+.stat-icon svg{width:17px;height:17px}
+.stat-number{font-size:27px;font-weight:800;margin-top:13px;letter-spacing:-.6px}
+.stat-note{font-size:11px;color:var(--muted);margin-top:4px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:27px 0 15px}
+.section-head h2{font-size:17px;margin:0}
+.subtle-link{background:none;border:0;color:#b78aff;font-size:12px}
+.team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.team-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px;min-width:0}
+.team-card:hover{border-color:#514071}
+.team-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.team-mark{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;font-size:17px;font-weight:800;background:linear-gradient(135deg,#45246d,#25245c)}
+.team-mark.cyan{background:linear-gradient(135deg,#12556a,#25245c)}
+.team-mark.orange{background:linear-gradient(135deg,#70422b,#42295e)}
+.status{font-size:10px;padding:6px 9px;border-radius:20px;color:#73dfb5;background:#45d6a015}
+.status.planning{color:#c5a2ff;background:#9b55ff18}
+.team-card h3{font-size:15px;margin:17px 0 6px}
+.team-desc{color:var(--muted);font-size:12px;line-height:1.55;min-height:37px}
+.team-meta{display:flex;align-items:center;justify-content:space-between;margin-top:17px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.members{display:flex;align-items:center}
+.member{width:25px;height:25px;border:2px solid var(--panel);border-radius:50%;display:grid;place-items:center;background:#45316b;font-size:9px;margin-left:-6px}
+.member:first-child{margin-left:0}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:17px 0 8px}
+.progress{height:5px;background:#29243c;border-radius:8px;overflow:hidden}
+.progress span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#9b55ff,#36cde5)}
+.bottom-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:23px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px;min-width:0}
+.panel h2{font-size:15px;margin:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.task{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #252139}
+.task:last-child{border:0;padding-bottom:0}
+.task-check{width:17px;height:17px;border:1px solid #5a5278;border-radius:5px;flex:none}
+.task-info{min-width:0;flex:1}
+.task-title{font-size:12px;font-weight:600}
+.task-meta{font-size:10px;color:var(--muted);margin-top:5px}
+.task-date{font-size:10px;color:#c5a2ff;white-space:nowrap}
+.invite{padding:13px 0;border-bottom:1px solid #252139}
+.invite:last-of-type{border:0}
+.invite-name{font-size:12px;font-weight:650}
+.invite-desc{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.5}
+.invite-actions{display:flex;gap:8px;margin-top:10px}
+.small-btn{padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:#211a35;color:#fff;font-size:10px}
+.small-btn.accept{background:#38215c;border-color:#61408b}
+.empty-note{color:var(--muted);font-size:12px;line-height:1.6}
+footer{text-align:center;color:#625d78;font-size:10px;padding:30px 0 8px}
+.modal-backdrop{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal-backdrop.open{display:flex}
+.modal{width:min(480px,100%);background:#100e1d;border:1px solid #393052;border-radius:18px;padding:23px;box-shadow:0 25px 90px #000a}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-head h2{font-size:19px;margin:0}
+.close{border:0;background:none;color:#aaa;font-size:24px}
+.field{margin:14px 0}
+.field label{display:block;font-size:11px;color:#c6bfdc;margin-bottom:7px}
+.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);background:#090814;color:#fff;border-radius:9px;padding:11px;font-size:13px;outline:none}
+.field textarea{min-height:80px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#9660e8}
+.modal-foot{display:flex;justify-content:flex-end;gap:9px;margin-top:19px}
+.cancel{border:1px solid var(--line);background:transparent;color:#ccc;border-radius:9px;padding:10px 14px;font-size:12px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#211a35;border:1px solid #59427b;border-radius:10px;padding:12px 17px;font-size:12px;transition:.2s;z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.mobile-brand{display:none}
+@media(max-width:850px){.sidebar{width:205px}.bottom-grid{grid-template-columns:1fr}}
+@media(max-width:620px){.sidebar{display:none}.main{padding:19px 15px}.topbar{margin-bottom:27px}.welcome{align-items:flex-start;flex-direction:column}.welcome .primary{width:100%}.stats{gap:8px}.stat{padding:13px}.stat-number{font-size:22px}.stat-top{font-size:10px}.stat-icon{width:28px;height:28px}.team-grid{grid-template-columns:1fr}.team-desc{min-height:0}.mobile-brand{display:block;font-size:18px;font-weight:900;background:linear-gradient(90deg,#b34cff,#24d9ed);background-clip:text;-webkit-background-clip:text;color:transparent;margin-bottom:17px}.topbar{margin-bottom:22px}.crumb{display:none}}
+
+.team-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.team-actions button{padding:8px 11px;border-radius:8px;border:1px solid var(--line);background:#211a35;color:#fff;font-size:11px}
+.team-actions .join-action{background:#38215c;border-color:#61408b}
+.team-card .team-desc{overflow-wrap:anywhere}
+#workspaceSetup,#teamWorkspace{scroll-margin-top:20px}
+#messageList .task{align-items:flex-start}
+#messageList .task-info{overflow-wrap:anywhere}
+.modal{max-height:90vh;overflow:auto}
+
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+<div class="brand">NAIVORA</div>
+<div class="workspace-label">Workspace</div>
+<button class="nav active" data-section="Overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>Overview</button>
+<button class="nav" data-section="My Teams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1m1-14a3 3 0 0 1 0 6m2 2a5 5 0 0 1 3 4v2"/></svg>My Teams</button>
+<button class="nav" data-section="Discover Teams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>Discover Teams</button>
+<button class="nav" data-create><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>Create a Team</button>
+<button class="nav" data-section="Invitations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Invitations</button>
+<button class="nav" data-section="My Projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>My Projects</button>
+<div class="sidebar-bottom"><div class="workspace-label">NAIVORA</div><a class="back-link" href="/">← Back to AI workspace</a></div>
+</aside>
+<main class="main">
+<div class="mobile-brand">NAIVORA TEAMS</div>
+<div class="topbar">
+<div class="crumb">Workspace <span> / </span> <b>Teams</b></div>
+<div class="top-actions"><button class="icon-btn" id="help" aria-label="Help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.5 1.5c-1.3 1-2 1.5-2 3M12 17.5v.1"/></svg></button><div class="avatar">N</div></div>
+</div>
+<section class="welcome">
+<div><div class="eyebrow">Your collaboration space</div><h1>Build something together.</h1><p class="subtitle">Bring people together, share ideas and turn plans into meaningful projects.</p></div>
+<button class="primary" data-create><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Create a team</button>
+</section>
+<section class="stats">
+<div class="stat"><div class="stat-top">My teams <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/></svg></span></div><div class="stat-number">0</div><div class="stat-note">Teams you're part of</div></div>
+<div class="stat"><div class="stat-top">Active projects <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7"/></svg></span></div><div class="stat-number">0</div><div class="stat-note">Projects in progress</div></div>
+<div class="stat"><div class="stat-top">Invitations <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4zM4 7l8 6 8-6"/></svg></span></div><div class="stat-number">0</div><div class="stat-note">Pending invitations</div></div>
+</section>
+<div class="section-head"><h2>My teams</h2><button class="subtle-link" data-section="My Teams">View all →</button></div>
+<section class="team-grid">
+<article class="team-card">
+<div class="team-top"><div class="team-mark">+</div><span class="status planning">Get started</span></div>
+<h3>Your first team starts here</h3>
+<p class="team-desc">Create a team around an idea, a skill or a project you want to build together.</p>
+<div class="team-meta"><span>Start collaborating</span><span>→</span></div>
+</article>
+<article class="team-card">
+<div class="team-top"><div class="team-mark cyan">✦</div><span class="status planning">Discover</span></div>
+<h3>Find your people</h3>
+<p class="team-desc">Explore shared interests and find collaborators for your next big idea.</p>
+<div class="team-meta"><span>Discover teams</span><span>→</span></div>
+</article>
+</section>
+<div class="bottom-grid">
+<section class="panel">
+<div class="panel-head"><h2>Project activity</h2><span class="status planning">Overview</span></div>
+<div class="task"><span class="task-check"></span><div class="task-info"><div class="task-title">Your project tasks will appear here</div><div class="task-meta">Create or join a team to get started</div></div></div>
+<div class="task"><span class="task-check"></span><div class="task-info"><div class="task-title">Track project milestones</div><div class="task-meta">Keep your team moving forward</div></div></div>
+<div class="task"><span class="task-check"></span><div class="task-info"><div class="task-title">Share files and resources</div><div class="task-meta">Keep project materials together</div></div></div>
+</section>
+<section class="panel">
+<div class="panel-head"><h2>Invitations</h2><span class="status planning">0 pending</span></div>
+<p class="empty-note">You don't have any invitations yet. When someone invites you to a team, it will appear here.</p>
+</section>
+</div>
+<section class="panel" id="workspaceSetup" style="display:none;margin-top:20px">
+<div class="panel-head"><h2 id="workspaceTitle">Team workspace</h2><span class="status planning" id="workspaceStatus">Setup</span></div>
+<div id="workspaceContent" class="empty-note"></div>
+<div id="workspaceActions" style="display:flex;gap:9px;flex-wrap:wrap;margin-top:16px"></div>
+</section>
+<section class="panel" id="teamWorkspace" style="display:none;margin-top:20px">
+<div class="panel-head"><h2 id="detailTitle">Team workspace</h2><button class="small-btn" id="closeWorkspace">Close</button></div>
+<p class="team-desc" id="detailMission"></p>
+<div class="section-head"><h2>Members</h2></div><div id="memberList" class="empty-note"></div>
+<div class="section-head"><h2>Team chat</h2></div>
+<div id="messageList" style="max-height:300px;overflow:auto"></div>
+<form id="messageForm" style="display:flex;gap:8px;margin-top:12px">
+<input id="messageInput" maxlength="5000" required placeholder="Write a team message..." style="min-width:0;flex:1;border:1px solid var(--line);background:#090814;color:white;border-radius:9px;padding:11px">
+<button class="primary" type="submit">Send</button>
+</form>
+<div id="teamAISection" style="display:none;margin-top:24px;border-top:1px solid var(--line);padding-top:20px">
+<div class="section-head"><h2>✦ NAIVORA Team AI</h2><span class="status planning">Team assistant</span></div>
+<p class="team-desc">Ask questions about your project, plan tasks, explore ideas and solve problems together.</p>
+<div id="teamAIList" style="max-height:340px;overflow:auto;margin:14px 0"></div>
+<form id="teamAIForm" style="display:flex;gap:8px;margin-top:12px">
+<input id="teamAIInput" maxlength="4000" required placeholder="Ask your team's AI assistant..." style="min-width:0;flex:1;border:1px solid var(--line);background:#090814;color:white;border-radius:9px;padding:11px">
+<button class="primary" id="teamAISend" type="submit">Ask AI</button>
+</form>
+</div>
+</section>
+<footer>NAIVORA TEAMS · Discover. Collaborate. Create.</footer>
+</main>
+</div>
+<div class="modal-backdrop" id="createModal">
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="modal-head"><h2 id="modalTitle">Create a team</h2><button class="close" id="closeModal" aria-label="Close">×</button></div>
+<form id="teamForm">
+<div class="field"><label for="teamName">Team name</label><input id="teamName" maxlength="80" required placeholder="e.g. Future Innovators"></div>
+<div class="field"><label for="logo">Team logo (optional image URL)</label><input id="logo" maxlength="500" placeholder="https://..."></div>
+<div class="field"><label for="mission">Team mission</label><textarea id="mission" maxlength="2000" required minlength="10" placeholder="What is your team's mission?"></textarea></div>
+<div class="field"><label for="projectName">Project name</label><input id="projectName" maxlength="80" required placeholder="What are you building?"></div>
+<div class="field"><label for="description">Project description</label><textarea id="description" maxlength="5000" required minlength="20" placeholder="Explain the project and how it will work"></textarea></div>
+<div class="field"><label for="problems">Problems you want to solve</label><textarea id="problems" maxlength="5000" placeholder="Describe the problems"></textarea></div>
+<div class="field"><label for="beneficiaries">Who will benefit?</label><textarea id="beneficiaries" maxlength="3000" placeholder="Describe the intended beneficiaries"></textarea></div>
+<div class="field"><label for="outcomes">Expected outcomes</label><textarea id="outcomes" maxlength="3000" placeholder="What do you hope to achieve?"></textarea></div>
+<div class="field"><label for="roles">Team roles (comma-separated)</label><input id="roles" placeholder="Developer, Designer, Researcher"></div>
+<div class="field"><label for="tools">Preferred tools and features (comma-separated)</label><input id="tools" placeholder="Chat, project planning, shared documents"></div>
+<div class="field"><label for="category">Project category</label><select id="category" required><option value="">Choose a category</option><option>Technology</option><option>Education</option><option>Business</option><option>Science</option><option>Creative Arts</option><option>Community Projects</option><option>Other</option></select></div>
+<div class="field"><label for="visibility">Team visibility</label><select id="visibility"><option value="open">Open — anyone can join</option><option value="private">Private — administrator approval required</option></select></div>
+<div class="modal-foot"><button type="button" class="cancel" id="cancelModal">Cancel</button><button class="primary" type="submit" id="createSubmit">Create team</button></div>
+</form>
+</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(() => {
+"use strict";
+
+const $ = id => document.getElementById(id);
+const modal = $("createModal");
+const toastEl = $("toast");
+const teamGrid = document.querySelector(".team-grid");
+const stats = document.querySelectorAll(".stat-number");
+const setupPanel = $("workspaceSetup");
+const detailPanel = $("teamWorkspace");
+const USER_KEY = "naivora.user.v1";
+let user = null;
+let teams = [];
+let currentSetupId = null;
+let currentWorkspaceId = null;
+let toastTimer;
+
+try { user = JSON.parse(localStorage.getItem(USER_KEY) || "null"); } catch {}
+
+function notify(message) {
+  toastEl.textContent = message;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+}
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+function saveUser(value) {
+  user = value;
+  localStorage.setItem(USER_KEY, JSON.stringify(value));
+}
+async function ensureSession() {
+  if (user && user.token) return user.token;
+  const response = await fetch("/api/auth/guest", {method:"POST"});
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.token) throw new Error(data.error || "Could not start a guest session.");
+  saveUser({name:"Guest",email:"Temporary session",provider:"guest",token:data.token});
+  return data.token;
+}
+async function api(path, options = {}) {
+  const headers = {...(options.headers || {})};
+  if (options.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+  if (user && user.token) headers.Authorization = "Bearer " + user.token;
+  const response = await fetch("/api/teams" + path, {...options,headers});
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "The request could not be completed.");
+  return data;
+}
+function openModal() {
+  modal.classList.add("open");
+  $("teamName").focus();
+}
+function closeModal() { modal.classList.remove("open"); }
+
+document.querySelectorAll("[data-create]").forEach(b => b.addEventListener("click", openModal));
+$("closeModal").addEventListener("click", closeModal);
+$("cancelModal").addEventListener("click", closeModal);
+modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+$("help").addEventListener("click", () => notify("Discover teams, join projects and collaborate in a shared workspace."));
+
+function setStat(index, value) {
+  if (stats[index]) stats[index].textContent = String(value);
+}
+function visibleTeams(mode) {
+  if (mode === "mine") return teams.filter(t => t.joined);
+  return teams;
+}
+function renderTeams(mode = "all") {
+  const list = visibleTeams(mode);
+  if (!list.length) {
+    teamGrid.innerHTML = '<article class="team-card"><div class="team-top"><div class="team-mark">+</div><span class="status planning">No teams yet</span></div><h3>' +
+      (mode === "mine" ? "You haven't joined a team" : "Be the first to discover a team") +
+      '</h3><p class="team-desc">Explore available teams or create a project of your own.</p></article>';
+    return;
+  }
+  teamGrid.innerHTML = list.map(t => {
+    const joined = Number(t.joined) === 1;
+    const privateTeam = t.visibility === "private";
+    const badge = privateTeam ? "Private" : "Open";
+    const action = joined
+      ? t.status === "pending"
+        ? '<button class="join-action" data-resume-setup="' + escapeHTML(t.id) + '">Resume workspace setup</button>'
+        : '<button class="join-action" data-open-team="' + escapeHTML(t.id) + '">Open workspace</button>'
+      : privateTeam
+        ? '<button data-request-team="' + escapeHTML(t.id) + '">Request access</button>'
+        : '<button class="join-action" data-join-team="' + escapeHTML(t.id) + '">Join team</button>';
+    const mark = t.logo
+      ? '<img src="' + escapeHTML(t.logo) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:13px" onerror="this.style.display=\'none\'">'
+      : escapeHTML((t.name || "T").trim().charAt(0).toUpperCase());
+    return '<article class="team-card"><div class="team-top"><div class="team-mark">' + mark +
+      '</div><span class="status planning">' + badge + '</span></div><h3>' +
+      escapeHTML(t.name) + '</h3><p class="team-desc">' + escapeHTML(t.mission || "A NAIVORA team project.") +
+      '</p><div class="team-meta"><span>' + escapeHTML(t.category || "General") +
+      '</span><span>' + (joined ? "Member" : "Discover") + '</span></div><div class="team-actions">' +
+      action + '</div></article>';
+  }).join("");
+}
+async function loadTeams(mode = "all") {
+  try {
+    const data = await api("/", {method:"GET"});
+    teams = data.teams || [];
+    setStat(0, teams.filter(t => Number(t.joined) === 1).length);
+    setStat(1, teams.filter(t => Number(t.joined) === 1 && t.status === "active").length);
+    renderTeams(mode);
+  } catch (error) {
+    teamGrid.innerHTML = '<article class="team-card"><h3>Unable to load teams</h3><p class="team-desc">' +
+      escapeHTML(error.message) + '</p><button class="small-btn" id="retryTeams">Try again</button></article>';
+    $("retryTeams")?.addEventListener("click", () => loadTeams(mode));
+  }
+}
+teamGrid.addEventListener("click", async event => {
+  const join = event.target.closest("[data-join-team]");
+  const request = event.target.closest("[data-request-team]");
+  const open = event.target.closest("[data-open-team]");
+  const resume = event.target.closest("[data-resume-setup]");
+  try {
+    if (resume) {
+      await ensureSession();
+      const id = resume.dataset.resumeSetup;
+      const design = await api("/" + encodeURIComponent(id) + "/workspace/design", {method:"POST",body:"{}"});
+      showSetup(id, design.proposal);
+    } else if (join) {
+      await ensureSession();
+      await api("/" + encodeURIComponent(join.dataset.joinTeam) + "/join", {method:"POST",body:"{}"});
+      notify("You joined the team.");
+      await loadTeams(activeMode);
+    } else if (request) {
+      await ensureSession();
+      await api("/" + encodeURIComponent(request.dataset.requestTeam) + "/request-access", {method:"POST",body:"{}"});
+      notify("Your private-team access request was submitted.");
+      await loadTeams(activeMode);
+    } else if (open) {
+      await showWorkspace(open.dataset.openTeam);
+    }
+  } catch (error) { notify(error.message); }
+});
+
+let activeMode = "all";
+function setMode(mode, label) {
+  activeMode = mode;
+  document.querySelectorAll(".nav").forEach(item => item.classList.toggle("active", item.dataset.section === label));
+  loadTeams(mode);
+  if (mode === "all") notify("Discover Open and Private Teams.");
+  if (mode === "mine") notify("Showing teams you have joined.");
+}
+document.querySelectorAll("[data-section]").forEach(button => button.addEventListener("click", () => {
+  const section = button.dataset.section;
+  if (section === "Discover Teams") setMode("all", section);
+  else if (section === "My Teams") setMode("mine", section);
+  else if (section === "Overview") setMode("all", section);
+  else if (section === "Invitations") notify("Team invitations are not yet connected.");
+  else if (section === "My Projects") notify("Your joined team projects appear under My Teams.");
+}));
+
+function showSetup(id, proposal) {
+  currentSetupId = id;
+  setupPanel.style.display = "block";
+  detailPanel.style.display = "none";
+  $("workspaceTitle").textContent = "Review your AI-designed workspace";
+  $("workspaceStatus").textContent = "Awaiting approval";
+  const w = proposal.workspace || {};
+  $("workspaceContent").innerHTML =
+    '<p>' + escapeHTML(proposal.summary || "Workspace proposal") + '</p>' +
+    '<p><strong>Layout:</strong> ' + escapeHTML(w.layout || "") + '</p>' +
+    '<p><strong>Modules:</strong> ' + escapeHTML((w.modules || []).join(", ")) + '</p>' +
+    '<p><strong>Recommended tools:</strong> ' + escapeHTML((w.recommendedTools || []).join(", ")) + '</p>' +
+    '<p>Review the proposal before approving and publishing your team.</p>';
+  $("workspaceActions").innerHTML =
+    '<button class="primary" id="approveWorkspace">Approve and publish</button>';
+  $("approveWorkspace").addEventListener("click", approveAndPublish);
+  setupPanel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function approveAndPublish() {
+  if (!currentSetupId) return;
+  if (!confirm("Have you reviewed the proposed workspace and approved its modules and layout?")) return;
+  const id = encodeURIComponent(currentSetupId);
+  try {
+    await api("/" + id + "/workspace/approve", {method:"POST",body:"{}"});
+    await api("/" + id + "/publish", {method:"POST",body:"{}"});
+    $("workspaceStatus").textContent = "Published";
+    $("workspaceContent").innerHTML += "<p><strong>Your team is now published.</strong></p>";
+    $("workspaceActions").innerHTML = "";
+    notify("Workspace approved and team published.");
+    currentSetupId = null;
+    await loadTeams(activeMode);
+  } catch (error) { notify(error.message); }
+}
+$("teamForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = $("createSubmit");
+  button.disabled = true;
+  button.textContent = "Creating...";
+  const values = id => $(id).value.trim();
+  const split = value => value.split(",").map(x => x.trim()).filter(Boolean).slice(0,30);
+  const body = {
+    name: values("teamName"), logo: values("logo"), mission: values("mission"),
+    projectName: values("projectName"), projectDescription: values("description"),
+    problems: values("problems"), beneficiaries: values("beneficiaries"),
+    expectedOutcomes: values("outcomes"), roles: split(values("roles")),
+    preferredTools: split(values("tools")), category: values("category"),
+    visibility: values("visibility")
+  };
+  try {
+    await ensureSession();
+    const created = await api("/", {method:"POST",body:JSON.stringify(body)});
+    closeModal();
+    $("teamForm").reset();
+    notify("Team created. NAIVORA is designing its workspace...");
+    const design = await api("/" + encodeURIComponent(created.teamId) + "/workspace/design", {method:"POST",body:"{}"});
+    showSetup(created.teamId, design.proposal);
+  } catch (error) {
+    notify(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Create team";
+  }
+});
+
+function renderMessages(messages) {
+  $("messageList").innerHTML = messages.length ? messages.map(m =>
+    '<div class="task"><div class="task-info"><div class="task-title">' +
+    escapeHTML(m.content) + '</div><div class="task-meta">' +
+    escapeHTML(m.user_id) + ' · ' + escapeHTML(m.created_at || "") +
+    '</div></div></div>').join("") :
+    '<p class="empty-note">No messages yet. Start the conversation.</p>';
+}
+async function showWorkspace(id) {
+  try {
+    const data = await api("/" + encodeURIComponent(id), {method:"GET"});
+    const team = data.team || {};
+    setupPanel.style.display = "none";
+    detailPanel.style.display = "block";
+    currentWorkspaceId = id;
+    $("detailTitle").textContent = team.name || "Team workspace";
+    $("detailMission").textContent = team.mission || "";
+    if (!data.joined) {
+      $("memberList").textContent = data.accessRequired
+        ? "Private project details are hidden until an administrator approves your membership."
+        : "Join this team to see its members and messages.";
+      $("messageList").innerHTML = "";
+      $("messageForm").style.display = "none";
+$("teamAISection").style.display = "none";
+    } else {
+      $("messageForm").style.display = "flex";
+      const [membersData, messagesData] = await Promise.all([
+        api("/" + encodeURIComponent(id) + "/members", {method:"GET"}),
+        api("/" + encodeURIComponent(id) + "/messages", {method:"GET"})
+      ]);
+      $("memberList").innerHTML = (membersData.members || []).map(m =>
+        '<div class="task"><div class="task-info"><div class="task-title">' +
+        escapeHTML(m.display_name) + '</div><div class="task-meta">' +
+        escapeHTML(m.role) + '</div></div></div>').join("") || "No members listed.";
+      renderMessages(messagesData.messages || []);
+const modules = team.workspaceConfig && team.workspaceConfig.workspace
+ && Array.isArray(team.workspaceConfig.workspace.modules)
+ ? team.workspaceConfig.workspace.modules : [];
+const aiEnabled = modules.includes("aiAssistant");
+$("teamAISection").style.display = aiEnabled ? "block" : "none";
+$("teamAIList").textContent = "";
+if (aiEnabled) await loadTeamAIHistory(id);
+    }
+    detailPanel.scrollIntoView({behavior:"smooth",block:"start"});
+  } catch (error) { notify(error.message); }
+}
+function renderTeamAIMessages(messages) {
+ const list = $("teamAIList");
+ list.innerHTML = messages.length ? messages.map(m =>
+  '<div class="task" style="margin-bottom:9px"><div class="task-info"><div class="task-title">' +
+  (m.role === "assistant" ? "✦ NAIVORA AI" : "You") +
+  '</div><div class="task-meta" style="white-space:pre-wrap;overflow-wrap:anywhere">' +
+  escapeHTML(m.content) + '</div></div></div>').join("") :
+  '<p class="empty-note">Your private AI conversation starts here. Ask your first question.</p>';
+ list.scrollTop = list.scrollHeight;
+}
+
+async function loadTeamAIHistory(id) {
+ try {
+  const data = await api("/" + encodeURIComponent(id) + "/ai/messages", {method:"GET"});
+  renderTeamAIMessages(data.messages || []);
+ } catch (error) {
+  $("teamAIList").textContent = error.message;
+ }
+}
+
+$("teamAIForm").addEventListener("submit", async event => {
+ event.preventDefault();
+ const id = currentWorkspaceId;
+ if (!id) return;
+ const input = $("teamAIInput");
+ const button = $("teamAISend");
+ const message = input.value.trim();
+ if (!message) return;
+ button.disabled = true;
+ button.textContent = "Thinking...";
+ try {
+  await api("/" + encodeURIComponent(id) + "/ai", {
+   method:"POST", body:JSON.stringify({message})
+  });
+  input.value = "";
+  if (currentWorkspaceId === id) await loadTeamAIHistory(id);
+ } catch (error) {
+  notify(error.message);
+ } finally {
+  button.disabled = false;
+  button.textContent = "Ask AI";
+ }
+});
+
+$("closeWorkspace").addEventListener("click", () => {
+  detailPanel.style.display = "none";
+  currentWorkspaceId = null;
+});
+$("messageForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!currentWorkspaceId) return;
+  const input = $("messageInput");
+  const content = input.value.trim();
+  if (!content) return;
+  try {
+    await api("/" + encodeURIComponent(currentWorkspaceId) + "/messages", {
+      method:"POST",body:JSON.stringify({content})
+    });
+    input.value = "";
+    const data = await api("/" + encodeURIComponent(currentWorkspaceId) + "/messages", {method:"GET"});
+    renderMessages(data.messages || []);
+  } catch (error) { notify(error.message); }
+});
+
+loadTeams().then(() => {
+  const params = new URLSearchParams(location.search);
+  if (params.get("create") === "1") {
+    openModal();
+    return;
+  }
+  const targetId = params.get("team");
+  if (!targetId) return;
+  const action = [...teamGrid.querySelectorAll("[data-open-team],[data-resume-setup],[data-join-team],[data-request-team]")]
+    .find(button => Object.values(button.dataset).includes(targetId));
+  const card = action?.closest(".team-card");
+  if (card) {
+    card.scrollIntoView({behavior:"smooth",block:"center"});
+    card.style.outline = "2px solid #22e4ff";
+    action.focus({preventScroll:true});
+  } else {
+    notify("That project is not visible in this team list.");
+  }
+});
+})();
+</script>
+</body>
+</html>

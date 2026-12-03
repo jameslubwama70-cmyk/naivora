@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Future Builder | NAIVORA</title>
+<style>
+:root{--bg:#000;--panel:#0b0a16;--line:#2a2745;--txt:#fff;--mute:#a49bdc;--p1:#9b2cff;--p2:#5b3cf0;--c:#22e4ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--txt);font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{width:100%;min-height:100dvh;margin:0;padding:20px clamp(16px,3vw,44px) 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 28px}
+.brand{font-size:22px;font-weight:850;letter-spacing:.5px;background:linear-gradient(90deg,#a21cff,#5b57f5 55%,#26d9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.back{color:#fff;text-decoration:none;border:1px solid var(--line);background:var(--panel);padding:10px 14px;border-radius:12px;font-size:14px}
+.back:hover{border-color:var(--p1)}
+.hero{padding:28px 20px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#17102b,#090814 70%);margin-bottom:18px}
+.tag{display:inline-block;color:var(--c);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px}
+h1{font-size:clamp(30px,8vw,46px);line-height:1.08;margin:0 0 12px}
+p{color:var(--mute);line-height:1.65;margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{padding:19px;border:1px solid var(--line);border-radius:17px;background:var(--panel)}
+.card h2{font-size:17px;margin:0 0 8px}
+.card p{font-size:14px}
+.note{margin-top:18px;padding:15px;border:1px solid #49306c;border-radius:14px;background:#120c20;color:#c9c0f3;font-size:13px;line-height:1.6}
+footer{padding:28px 4px 0;color:#77718f;font-size:12px;text-align:center}
+.builder-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.builder-form,.plan-output{padding:20px;border:1px solid var(--line);border-radius:17px;background:var(--panel)}
+.field{display:grid;gap:7px;margin:0 0 16px}.field label{font-size:14px;font-weight:650}.field small{font-size:12px;color:var(--mute)}
+.field input,.field textarea,.field select{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#05040d;color:var(--txt);font:inherit;line-height:1.5}
+.field textarea{min-height:94px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #5b3cf0;outline-offset:1px}
+.primary,.secondary{min-height:44px;padding:10px 15px;border:1px solid var(--line);border-radius:12px;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}
+.primary{background:linear-gradient(120deg,var(--p1),var(--p2))}.secondary{background:var(--panel)}
+.primary:disabled{opacity:.6;cursor:wait}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.status{min-height:22px;margin-top:10px;color:var(--mute);font-size:13px}.plan-output{min-height:140px;white-space:pre-wrap;line-height:1.7;color:#eee9ff}
+.privacy-note{padding:13px 15px;border:1px solid var(--line);border-radius:13px;color:var(--mute);font-size:13px;line-height:1.6}
+@media(min-width:900px){.builder-grid{grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr)}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">NAIVORA</div><a class="back" href="/">← Back to NAIVORA</a></header>
+<section class="hero">
+<div class="tag">NAIVORA · YOUR NEXT CHAPTER</div>
+<h1>Future Builder</h1>
+<p>Discover your potential. Develop your skills. Build your future.</p>
+</section>
+<section class="builder-grid" aria-label="Create a personal learning and project plan">
+ <form class="builder-form" id="futureForm">
+  <div class="field"><label for="interests">What subjects or activities interest you?</label><textarea id="interests" maxlength="500" required placeholder="For example: drawing, biology, building simple apps"></textarea><small>Share interests only. Do not enter your name, school, address, or contact details.</small></div>
+  <div class="field"><label for="goal">What would you like to learn or make?</label><input id="goal" maxlength="180" required placeholder="For example: make a simple study-planner app"></div>
+  <div class="field"><label for="time">Time you can spend each week</label><select id="time"><option value="about 1 hour">About 1 hour</option><option value="2 to 3 hours" selected>2 to 3 hours</option><option value="4 to 5 hours">4 to 5 hours</option><option value="more than 5 hours">More than 5 hours</option></select></div>
+  <button class="primary" id="buildPlan" type="submit">Build my plan</button>
+  <div class="status" id="builderStatus" role="status" aria-live="polite"></div>
+ </form>
+ <section class="plan-output" id="planOutput" aria-label="Your future plan" aria-live="polite">Your learning and project plan will appear here.</section>
+</section>
+<div class="actions"><button class="secondary" id="savePlan" type="button" disabled>Save on this device</button><button class="secondary" id="copyPlan" type="button" disabled>Copy plan</button><button class="secondary" id="clearPlan" type="button">Start over</button></div>
+<div class="privacy-note" style="margin-top:16px">Your plan is generated with NAIVORA AI. Nothing asks for your school or personal contact details. Saving keeps the plan in this browser on this device.</div>
+<section class="cards" style="margin-top:18px"><article class="card"><h2>Discover your strengths</h2><p>Notice what you enjoy and what you would like to practise.</p></article><article class="card"><h2>Build useful skills</h2><p>Try manageable learning steps and small projects.</p></article><article class="card"><h2>Explore opportunities</h2><p>Learn about different paths without needing to choose one right away.</p></article></section>
+<footer>NAIVORA · Discover. Create. Build.</footer>
+</main>
+<script>
+(()=>{
+ const USER_KEY="naivora.user.v1",PLAN_KEY="naivora.future-plan.v1";
+ const $=id=>document.getElementById(id),form=$("futureForm"),output=$("planOutput"),status=$("builderStatus"),build=$("buildPlan"),save=$("savePlan"),copy=$("copyPlan");
+ let latestPlan="";
+ const setActions=enabled=>{save.disabled=!enabled;copy.disabled=!enabled};
+ async function token(){
+  try{const existing=JSON.parse(localStorage.getItem(USER_KEY)||"null");if(existing&&existing.token)return existing.token}catch{}
+  const response=await fetch("/api/auth/guest",{method:"POST"});const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.token)throw new Error(data.error||"Could not start NAIVORA. Please try again.");
+  try{localStorage.setItem(USER_KEY,JSON.stringify({name:"Guest",email:"Temporary session",provider:"guest",token:data.token}))}catch{}
+  return data.token;
+ }
+ async function getPlan(message,accessToken,onChunk){
+  const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},body:JSON.stringify({message,conversationId:null})});
+  if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(error.error||"NAIVORA could not build the plan.")}
+  const type=response.headers.get("content-type")||"";
+  if(type.includes("application/x-ndjson")&&response.body){
+   const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="",reply="";
+   const consume=line=>{if(!line.trim())return;const event=JSON.parse(line);if(event.type==="chunk"){reply+=event.text||"";onChunk(reply)}else if(event.type==="done"&&typeof event.reply==="string"){reply=event.reply.trim();onChunk(reply)}else if(event.type==="error")throw new Error(event.message||"Plan generation failed.")};
+   while(true){const part=await reader.read();if(part.done)break;buffer+=decoder.decode(part.value,{stream:true});const lines=buffer.split("\n");buffer=lines.pop()||"";for(const line of lines)consume(line)}
+   buffer+=decoder.decode();if(buffer.trim())consume(buffer);return reply.trim();
+  }
+  const data=await response.json().catch(()=>({}));return typeof data.reply==="string"?data.reply.trim():"";
+ }
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();if(build.disabled)return;
+  const interests=$("interests").value.trim().slice(0,500),goal=$("goal").value.trim().slice(0,180),time=$("time").value;
+  if(!interests||!goal){status.textContent="Add your interests and one goal first.";return}
+  const request="Create a practical, encouraging learning and project plan for a student. Interests: "+interests+". Goal: "+goal+". Available time: "+time+" per week. Give a 4-week plan with small weekly steps, one safe project, free learning resources, and a way to reflect on progress. Avoid paid requirements, promises of guaranteed careers or results, and requests for personal information. Use clear, friendly plain text.";
+  build.disabled=true;build.textContent="Building…";status.textContent="NAIVORA is preparing your plan…";output.textContent="";latestPlan="";setActions(false);
+  try{const accessToken=await token();latestPlan=await getPlan(request,accessToken,value=>{output.textContent=value});if(!latestPlan)throw new Error("NAIVORA returned an empty plan. Please try again.");output.textContent=latestPlan;status.textContent="Your plan is ready. Adjust it as your interests change.";setActions(true)}
+  catch(error){status.textContent=error.message||"Could not create the plan.";output.textContent="Your plan could not be created yet."}
+  finally{build.disabled=false;build.textContent="Build my plan"}
+ });
+ save.addEventListener("click",()=>{if(!latestPlan)return;try{localStorage.setItem(PLAN_KEY,JSON.stringify({interests:$("interests").value.trim(),goal:$("goal").value.trim(),time:$("time").value,plan:latestPlan,savedAt:new Date().toISOString()}));status.textContent="Plan saved in this browser on this device."}catch{status.textContent="Could not save on this device. Copy the plan instead."}});
+ copy.addEventListener("click",async()=>{if(!latestPlan)return;try{await navigator.clipboard.writeText(latestPlan);status.textContent="Plan copied."}catch{status.textContent="Copy is unavailable here. Select the plan text to copy it."}});
+ $("clearPlan").addEventListener("click",()=>{form.reset();output.textContent="Your learning and project plan will appear here.";latestPlan="";setActions(false);status.textContent="";try{localStorage.removeItem(PLAN_KEY)}catch{}});
+ try{const saved=JSON.parse(localStorage.getItem(PLAN_KEY)||"null");if(saved&&typeof saved.plan==="string"){latestPlan=saved.plan;output.textContent=latestPlan;$("interests").value=saved.interests||"";$("goal").value=saved.goal||"";$("time").value=saved.time||"2 to 3 hours";setActions(true);status.textContent="Your saved plan is loaded from this device."}}catch{}
+})();
+</script>
+</body>
+</html>
