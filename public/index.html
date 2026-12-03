@@ -1755,103 +1755,134 @@ window.addEventListener("load", () => {
 
     <script src="https://puter.com"></script>
 <script>
-async function generateNaivoraImage(prompt, statusEl, outputImgEl) {
-  if (!prompt || !prompt.trim()) throw new Error("Please enter an image prompt.");
+(function () {
+  const IMAGE_TRIGGER = /^(?:\/image|\/img|(?:please\s+)?(?:generate|create|make|draw|paint|design|render)\s+(?:me\s+)?(?:an?\s+)?(?:image|picture|photo|illustration|artwork|drawing|logo)\s*(?:of|showing|with)?)\s+(.+)$/i;
 
-  try {
-    if (statusEl) statusEl.textContent = "Generating image with Puter AI...";
-    if (typeof puter !== "undefined" && puter.ai) {
-      const img = await puter.ai.txt2img(prompt.trim());
-      if (img && img.src) {
-        if (outputImgEl) outputImgEl.src = img.src;
-        if (statusEl) statusEl.textContent = "Generated via Puter AI";
-        return img.src;
+  async function generateDualImage(prompt, statusEl) {
+    // 1. Primary: Puter.js
+    try {
+      if (statusEl) statusEl.textContent = "Generating image with Puter AI...";
+      if (typeof puter !== "undefined" && puter.ai && typeof puter.ai.txt2img === "function") {
+        const img = await puter.ai.txt2img(prompt);
+        if (img && img.src) {
+          return { src: img.src, provider: "Puter AI" };
+        }
+      }
+    } catch (err) {
+      console.warn("Puter.js unavailable, falling back to AI Horde:", err);
+    }
+
+    // 2. Fallback: AI Horde (Anonymous free tier)
+    if (statusEl) statusEl.textContent = "Generating with AI Horde (15–40s)...";
+    const startRes = await fetch("https://stablehorde.net", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": "0000000000" },
+      body: JSON.stringify({
+        prompt: prompt,
+        params: { width: 512, height: 512, steps: 20, n: 1 }
+      })
+    });
+    const startData = await startRes.json();
+    if (!startData.id) throw new Error(startData.message || "AI Horde request failed.");
+
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      const checkRes = await fetch("https://stablehorde.net" + startData.id);
+      const checkData = await checkRes.json();
+      if (statusEl && typeof checkData.wait_time === "number") {
+        statusEl.textContent = "AI Horde generating... (~" + checkData.wait_time + "s left)";
+      }
+      if (checkData.done) {
+        const statusRes = await fetch("https://stablehorde.net" + startData.id);
+        const statusData = await statusRes.json();
+        const gen = statusData.generations && statusData.generations[0];
+        if (!gen || !gen.img) throw new Error("AI Horde returned no image.");
+        const src = gen.img.startsWith("http") ? gen.img : "data:image/webp;base64," + gen.img;
+        return { src, provider: "AI Horde" };
       }
     }
-  } catch (puterErr) {
-    console.warn("Puter.js failed, switching to AI Horde:", puterErr);
+    throw new Error("Image generation timed out. Please try again.");
   }
 
-  if (statusEl) statusEl.textContent = "Switching to AI Horde queue (15–40s)...";
-  const startRes = await fetch("https://stablehorde.net", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "apikey": "0000000000" },
-    body: JSON.stringify({
-      prompt: prompt.trim(),
-      params: { width: 512, height: 512, steps: 20, n: 1 }
-    })
-  });
-  const startData = await startRes.json();
-  if (!startData.id) throw new Error(startData.message || "AI Horde request failed.");
+  async function runChatImageGeneration(rawText, prompt) {
+    const inp = document.getElementById("inp");
+    const main = document.getElementById("main");
+    const hero = document.getElementById("hero");
+    if (!main) return;
 
-  for (let i = 0; i < 40; i++) {
-    await new Promise(r => setTimeout(r, 3000));
-    const checkRes = await fetch("https://stablehorde.net" + startData.id);
-    const checkData = await checkRes.json();
-    if (statusEl && checkData.wait_time) {
-      statusEl.textContent = "AI Horde generating... (~" + checkData.wait_time + "s left)";
+    if (inp) {
+      inp.value = "";
+      inp.style.height = "";
     }
-    if (checkData.done) {
-      const statusRes = await fetch("https://stablehorde.net" + startData.id);
-      const statusData = await statusRes.json();
-      const gen = statusData.generations && statusData.generations[0];
-      if (!gen || !gen.img) throw new Error("AI Horde returned no image.");
-      const src = gen.img.startsWith("http") ? gen.img : "data:image/webp;base64," + gen.img;
-      if (outputImgEl) outputImgEl.src = src;
-      if (statusEl) statusEl.textContent = "Generated via AI Horde";
-      return src;
+    if (hero) hero.style.display = "none";
+
+    // User bubble matching NAIVORA's .msg.u class
+    const uMsg = document.createElement("div");
+    uMsg.className = "msg u";
+    uMsg.textContent = rawText;
+    main.appendChild(uMsg);
+
+    // Assistant response matching NAIVORA's .msg.a class
+    const aMsg = document.createElement("div");
+    aMsg.className = "msg a";
+    aMsg.innerHTML =
+      '<div class="nv-img-status" style="color:#8f86d9;font-size:13px;margin-bottom:8px;">Preparing image...</div>' +
+      '<div class="nv-img-wrap" style="display:none;max-width:420px;">' +
+      '  <img style="width:100%;border-radius:16px;border:1px solid #2a2745;display:block;" alt="Generated image" />' +
+      '  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">' +
+      '    <span class="nv-img-badge" style="font-size:12px;color:#8f86d9;"></span>' +
+      '    <a class="nv-img-dl" download="naivora-image.png" style="background:#1c1936;color:#fff;text-decoration:none;padding:6px 12px;border-radius:10px;font-size:12px;border:1px solid #2a2745;">Download</a>' +
+      '  </div>' +
+      '</div>';
+    main.appendChild(aMsg);
+    main.scrollTop = main.scrollHeight;
+
+    const statusEl = aMsg.querySelector(".nv-img-status");
+    const wrapEl = aMsg.querySelector(".nv-img-wrap");
+    const imgEl = aMsg.querySelector("img");
+    const badgeEl = aMsg.querySelector(".nv-img-badge");
+    const dlEl = aMsg.querySelector(".nv-img-dl");
+
+    try {
+      const result = await generateDualImage(prompt, statusEl);
+      imgEl.src = result.src;
+      dlEl.href = result.src;
+      badgeEl.textContent = "Created with " + result.provider;
+      statusEl.style.display = "none";
+      wrapEl.style.display = "block";
+    } catch (err) {
+      statusEl.style.color = "#ff7a9c";
+      statusEl.textContent = "Could not generate image: " + (err.message || err);
     }
+    main.scrollTop = main.scrollHeight;
   }
-  throw new Error("AI Horde timed out. Please try again.");
-}
 
-// Auto-connect to NAIVORA chat when user types /image or "generate image ..."
-document.addEventListener("DOMContentLoaded", () => {
-  const sendBtn = document.getElementById("send");
-  const textarea = document.querySelector("textarea");
-  const mainEl = document.getElementById("main") || document.querySelector("main");
-  if (!sendBtn || !textarea || !mainEl) return;
-
-  sendBtn.addEventListener("click", async (e) => {
-    const raw = textarea.value.trim();
-    const match = raw.match(/^(?:\/image|generate\s+(?:an?\s+)?image\s+(?:of\s+)?)(.+)$/i);
-    if (!match) return;
+  function handleSendIntercept(e) {
+    const inp = document.getElementById("inp");
+    if (!inp) return;
+    const raw = inp.value.trim();
+    const match = raw.match(IMAGE_TRIGGER);
+    if (!match) return; // Normal chat messages pass straight through to NAIVORA AI
 
     e.stopImmediatePropagation();
     e.preventDefault();
-    const prompt = match[1].trim();
-    textarea.value = "";
+    runChatImageGeneration(raw, match[1].trim());
+  }
 
-    const hero = document.getElementById("hero");
-    if (hero) hero.style.display = "none";
-
-    const uDiv = document.createElement("div");
-    uDiv.className = "msg u";
-    uDiv.textContent = raw;
-    mainEl.appendChild(uDiv);
-
-    const aDiv = document.createElement("div");
-    aDiv.className = "msg a";
-    const statusP = document.createElement("div");
-    statusP.style.cssText = "color:#8f86d9;font-size:13px;margin-bottom:8px;";
-    const imgEl = document.createElement("img");
-    imgEl.style.cssText = "max-width:100%;border-radius:16px;display:none;";
-    aDiv.appendChild(statusP);
-    aDiv.appendChild(imgEl);
-    mainEl.appendChild(aDiv);
-    mainEl.scrollTop = mainEl.scrollHeight;
-
-    try {
-      await generateNaivoraImage(prompt, statusP, imgEl);
-      imgEl.style.display = "block";
-    } catch (err) {
-      statusP.style.color = "#ff6b6b";
-      statusP.textContent = "Image generation failed: " + (err.message || err);
+  window.addEventListener("DOMContentLoaded", () => {
+    const sendBtn = document.getElementById("send");
+    const inp = document.getElementById("inp");
+    if (sendBtn) sendBtn.addEventListener("click", handleSendIntercept, true);
+    if (inp) {
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) handleSendIntercept(e);
+      }, true);
     }
-    mainEl.scrollTop = mainEl.scrollHeight;
-  }, true);
-});
+  });
+})();
 </script>
+
+
 </body>
 </html>
 
