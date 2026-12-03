@@ -1,0 +1,186 @@
+const { askGroq, streamGroq } = require("../providers/groq");
+const { askZAI, streamZAI } = require("../providers/zai");
+const { askCloudflare, streamCloudflare } = require("../providers/cloudflare");
+
+const providers = [
+    {
+        name: "Groq",
+        model: "openai/gpt-oss-120b",
+        enabled: () => !!process.env.GROQ_API_KEY,
+        ask: askGroq,
+        stream: streamGroq
+    },
+    {
+        name: "Z.AI",
+        model: "glm-4.6",
+        enabled: () => !!process.env.ZAI_API_KEY,
+        ask: askZAI,
+        stream: streamZAI
+    },
+    {
+        name: "Cloudflare",
+        model: process.env.CLOUDFLARE_TEXT_MODEL || "@cf/meta/llama-3.1-8b-instruct",
+        enabled: () => !!(
+            process.env.CLOUDFLARE_ACCOUNT_ID &&
+            process.env.CLOUDFLARE_API_TOKEN
+        ),
+        ask: askCloudflare,
+        stream: streamCloudflare
+    }
+];
+
+const health = new Map(
+    providers.map(provider => [
+        provider.name,
+        {
+            status: "not_tested",
+            lastChecked: null,
+            lastIssue: null
+        }
+    ])
+);
+
+function classifyFailure(error) {
+    const message = String(error.message || "").toLowerCase();
+
+    if (
+        message.includes("insufficient balance") ||
+        message.includes("no resource package") ||
+        message.includes("quota exceeded")
+    ) {
+        return "billing_or_quota";
+    }
+
+    if (message.includes("429")) {
+        return "rate_limited";
+    }
+
+    return "unavailable";
+}
+
+function getProviderHealth() {
+    return providers.map(provider => {
+        const configured = provider.enabled();
+        const result = health.get(provider.name);
+
+        return {
+            name: provider.name,
+            model: provider.model,
+            configured,
+            status: configured ? result.status : "not_configured",
+            lastChecked: result.lastChecked,
+            lastIssue: result.lastIssue
+        };
+    });
+}
+
+async function generateWithFallback(messages) {
+    const failures = [];
+
+    for (const provider of providers) {
+        if (!provider.enabled()) continue;
+
+        try {
+            const reply = await provider.ask(messages);
+
+            health.set(provider.name, {
+                status: "operational",
+                lastChecked: new Date().toISOString(),
+                lastIssue: null
+            });
+
+            return {
+                reply,
+                provider: provider.name,
+                model: provider.model
+            };
+        } catch (error) {
+            const issue = classifyFailure(error);
+
+            health.set(provider.name, {
+                status: issue === "billing_or_quota"
+                    ? "billing_or_quota"
+                    : "unavailable",
+                lastChecked: new Date().toISOString(),
+                lastIssue: issue
+            });
+
+            console.error(`${provider.name} AI ERROR:`, error.message);
+            failures.push(`${provider.name}: ${error.message}`);
+        }
+    }
+
+    throw new Error(
+        failures.length
+            ? `All configured AI providers failed. ${failures.join(" | ")}`
+            : "No AI providers are configured."
+    );
+}
+
+async function generateWithFallbackStream(messages, onChunk, signal) {
+    const failures = [];
+
+    for (const provider of providers) {
+        if (!provider.enabled()) continue;
+
+        let started = false;
+
+        try {
+            const reply = await provider.stream(
+                messages,
+                chunk => {
+                    if (typeof chunk === "string" && chunk) {
+                        started = true;
+                        onChunk(chunk);
+                    }
+                },
+                signal
+            );
+
+            if (!reply || !reply.trim()) {
+                throw new Error(`${provider.name} returned an empty response.`);
+            }
+
+            health.set(provider.name, {
+                status: "operational",
+                lastChecked: new Date().toISOString(),
+                lastIssue: null
+            });
+
+            return {
+                reply,
+                provider: provider.name,
+                model: provider.model
+            };
+        } catch (error) {
+            if (signal?.aborted) throw error;
+
+            const issue = classifyFailure(error);
+            health.set(provider.name, {
+                status: issue === "billing_or_quota" ? "billing_or_quota" : "unavailable",
+                lastChecked: new Date().toISOString(),
+                lastIssue: issue
+            });
+
+            console.error(`${provider.name} STREAM ERROR:`, error.message);
+
+            if (started) {
+                throw new Error(`${provider.name} streaming was interrupted: ${error.message}`);
+            }
+
+            failures.push(`${provider.name}: ${error.message}`);
+        }
+    }
+
+    throw new Error(
+        failures.length
+            ? `All configured AI providers failed. ${failures.join(" | ")}`
+            : "No AI providers are configured."
+    );
+}
+
+module.exports = {
+    generateWithFallback,
+    generateWithFallbackStream,
+    getProviderHealth
+};
