@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>NAIVORA Admin Overview</title>
+  <style>
+    :root{color-scheme:light;--ink:#18202b;--muted:#5f6b7a;--line:#dce2e9;--blue:#1769e0;--bg:#f6f8fb}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+    main{width:min(100% - 32px,1000px);margin:0 auto;padding:32px 0 56px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
+    h1{font-size:clamp(25px,4vw,34px);line-height:1.15;margin:0}p{color:var(--muted)}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 32px #1e293b0a}
+    form{display:grid;gap:14px;max-width:460px}label{font-weight:650;display:grid;gap:6px}input{font:inherit;padding:11px 12px;border:1px solid #b8c2cf;border-radius:10px;background:white;color:var(--ink)}button{font:inherit;font-weight:650;border:0;border-radius:10px;padding:11px 16px;background:var(--blue);color:white;cursor:pointer}button.secondary{background:#e9eef5;color:var(--ink)}button:focus-visible,input:focus-visible{outline:3px solid #70a5ff;outline-offset:2px}
+    #status{min-height:24px;color:#a32937}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:20px}.metric{padding:19px;background:white;border:1px solid var(--line);border-radius:15px}.metric span{display:block;color:var(--muted);font-size:14px}.metric strong{display:block;font-size:32px;margin-top:7px}.hidden{display:none!important}.privacy{border-left:4px solid #91a7c1;padding-left:13px;margin:18px 0 0;font-size:14px}
+    @media(max-width:560px){main{width:min(100% - 22px,1000px);padding-top:20px}.panel{padding:17px}header{align-items:flex-start}}
+  </style>
+</head>
+<body>
+<main>
+  <header><div><h1>NAIVORA Admin Overview</h1><p style="margin:7px 0 0">A small, private summary for the authorized account owner.</p></div><button class="secondary hidden" id="signout" type="button">Sign out</button></header>
+  <section class="panel" id="loginPanel">
+    <h2 style="margin-top:0">Sign in</h2>
+    <p>Use the authorized email account. Dashboard access also asks you to confirm its password again.</p>
+    <form id="loginForm" autocomplete="on">
+      <label>Email<input id="email" type="email" autocomplete="username" maxlength="254" required></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+      <button type="submit">Continue</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p class="privacy">A supervising adult should manage administrator access. This page shows aggregate counts only. It does not show users’ emails, search text, payment details, or payout settings.</p>
+  </section>
+  <section class="hidden" id="overview" aria-live="polite">
+    <div class="grid">
+      <article class="metric"><span>Accounts</span><strong id="users">—</strong></article>
+      <article class="metric"><span>Active subscribers</span><strong id="subscribers">—</strong></article>
+      <article class="metric"><span>Saved conversations</span><strong id="conversations">—</strong></article>
+      <article class="metric"><span>User messages</span><strong id="messages">—</strong></article>
+    </div>
+    <p id="overviewStatus" role="status" aria-live="polite"></p>
+    <p class="privacy">Counts only. Search and conversation contents, account email addresses, and payment destination details are not provided by this dashboard.</p>
+  </section>
+</main>
+<script>
+"use strict";
+const form=document.querySelector("#loginForm"),status=document.querySelector("#status"),overviewStatus=document.querySelector("#overviewStatus");
+const loginPanel=document.querySelector("#loginPanel"),overview=document.querySelector("#overview"),signout=document.querySelector("#signout");
+let sessionToken="",stepUpPassword="";
+let idleTimer;
+function clearSession(){clearTimeout(idleTimer);sessionToken="";stepUpPassword="";overview.classList.add("hidden");loginPanel.classList.remove("hidden");signout.classList.add("hidden");form.reset();status.textContent="";overviewStatus.textContent="";for(const id of ["users","subscribers","conversations","messages"])document.getElementById(id).textContent="—"}
+function renewIdleTimeout(){if(!sessionToken)return;clearTimeout(idleTimer);idleTimer=setTimeout(()=>{clearSession();status.textContent="For privacy, this dashboard signed out after ten minutes without activity."},10*60*1000)}
+async function loadSummary(){
+  const response=await fetch("/api/admin/summary",{headers:{Authorization:"Bearer "+sessionToken,"X-Admin-Password":stepUpPassword},cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
+  const data=await response.json().catch(()=>({}));
+  if(response.status===401){clearSession();status.textContent="Your sign-in expired. Please sign in again.";return}
+  if(!response.ok||!data.success)throw new Error(data.error||"Dashboard access was not approved.");
+  for(const [id,key] of [["users","users"],["subscribers","activeSubscribers"],["conversations","conversations"],["messages","userMessages"]])document.getElementById(id).textContent=Number(data.summary[key]).toLocaleString();
+  loginPanel.classList.add("hidden");overview.classList.remove("hidden");signout.classList.remove("hidden");renewIdleTimeout();
+}
+form.addEventListener("submit",async event=>{
+  event.preventDefault();status.textContent="Checking sign-in…";
+  const localHost=["localhost","127.0.0.1","[::1]"].includes(location.hostname.toLowerCase());
+  if(location.protocol!=="https:"&&!localHost){status.textContent="For your safety, open this dashboard on the laptop using localhost, or ask the adult account owner to configure HTTPS.";return}
+  const email=document.querySelector("#email").value.trim(),password=document.querySelector("#password").value;
+  try{
+    const response=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password}),cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.success||!data.token)throw new Error(data.error||"Sign-in failed.");
+    sessionToken=data.token;stepUpPassword=password;document.querySelector("#password").value="";
+    await loadSummary();
+  }catch(error){status.textContent=error.message||"Could not open the overview.";if(!overview.classList.contains("hidden"))clearSession()}
+});
+signout.addEventListener("click",async()=>{try{await fetch("/api/auth/logout",{method:"POST",headers:{Authorization:"Bearer "+sessionToken},cache:"no-store",credentials:"omit"})}catch{}clearSession()});
+document.addEventListener("pointerdown",renewIdleTimeout,{passive:true});document.addEventListener("keydown",renewIdleTimeout);
+</script>
+</body>
+</html>

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NAIVORA</title>
+<style>
+:root{--bg:#000;--panel:#0b0a16;--btn:#0d0c1c;--line:#2a2745;--txt:#fff;--mute:#8f86d9;--p1:#9b2cff;--p2:#5b3cf0;--c:#22e4ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--txt);font-family:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;position:relative;overflow:hidden}
+header{display:flex;align-items:center;gap:8px;padding:10px 12px;flex:none}
+.sp{flex:1}
+.ib{width:48px;height:42px;border-radius:16px;background:var(--btn);border:1.5px solid var(--line);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .12s,border-color .2s}
+.ib:active{transform:scale(.93)}.ib:hover{border-color:#5a52a8}
+.ib svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+main{flex:1;overflow-y:auto;padding:8px 16px 16px;display:flex;flex-direction:column;}
+#hero{margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;padding-bottom:60px}
+#hero #logo{width:min(30vw,156px);height:auto;display:block}
+.brand{font-size:clamp(46px,15.4vw,80px);font-weight:800;letter-spacing:.5px;margin:14px 0 8px;line-height:1;background:linear-gradient(90deg,#a21cff,#5b57f5 55%,#26d9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{font-size:clamp(22px,6.8vw,32px);font-weight:500;margin:0}
+.msg{max-width:86%;margin:6px 0;padding:11px 15px;border-radius:20px;line-height:1.45;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere;animation:in .2s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.u{align-self:flex-end;background:linear-gradient(135deg,var(--p1),var(--p2));border-bottom-right-radius:6px}
+.a{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:6px}
+.a .t{display:inline-flex;gap:4px}.t i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:b 1s infinite}.t i:nth-child(2){animation-delay:.15s}.t i:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-5px);opacity:.5}}
+.chip{align-self:flex-end;font-size:13px;color:var(--mute);margin:0 4px}
+footer{flex:none;padding:8px 12px 12px;position:relative}
+#chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 8px 6px}
+.fc{background:var(--btn);border:1px solid var(--line);border-radius:12px;padding:5px 10px;font-size:13px;display:flex;gap:8px;align-items:center}
+.fc b{cursor:pointer;color:var(--mute)}
+.bar{display:flex;align-items:center;gap:8px;background:var(--btn);border:1.5px solid var(--line);border-radius:34px;padding:6px 6px 6px 14px;min-height:62px}
+.bar:focus-within{border-color:#6a55e8}
+.bar .g{background:none;border:0;padding:6px;color:#fff;cursor:pointer;display:grid;place-items:center}
+.bar .g svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+textarea{flex:1;background:none;border:0;outline:0;resize:none;color:#fff;font:inherit;font-size:17px;max-height:120px;padding:8px 2px;line-height:1.3}
+textarea::placeholder{color:var(--mute)}
+#send{width:52px;height:52px;border-radius:50%;border:0;flex:none;cursor:pointer;display:grid;place-items:center;background:linear-gradient(135deg,#8a2bff,#4a3df0);box-shadow:0 0 18px #6a3cff66;transition:transform .12s,opacity .2s}
+#send:active{transform:scale(.92)}#send:disabled{opacity:.55}
+#send svg{width:26px;height:26px;fill:#fff;stroke:#fff;stroke-width:1.5;stroke-linejoin:round}
+#menu{position:absolute;right:12px;top:62px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px;display:none;z-index:20;min-width:190px}
+#menu.on{display:block}#menu button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;font:inherit;font-size:15px;padding:11px 12px;border-radius:10px;cursor:pointer}#menu button:hover{background:#ffffff14}
+.scrim{position:absolute;inset:0;background:#000a;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}.scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:absolute;top:0;bottom:0;left:0;width:82%;max-width:340px;background:#07061100;background:#070612;border-right:1px solid var(--line);transform:translateX(-100%);transition:transform .25s;z-index:31;display:flex;flex-direction:column;padding:14px 12px 14px}
+#drawer{visibility:hidden;transition:transform .25s,visibility .25s}#drawer.on{transform:none;visibility:visible}
+.nc{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--p1),var(--p2));border:0;color:#fff;font:inherit;font-weight:600;font-size:16px;padding:13px 16px;border-radius:16px;cursor:pointer;margin-bottom:12px}
+#list{flex:1;overflow-y:auto}
+.ci{display:flex;align-items:center;gap:6px;padding:12px;border-radius:14px;cursor:pointer;font-size:15px}.ci:hover,.ci.cur{background:#ffffff12}
+.ci span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ci b{color:var(--mute);padding:2px 8px;font-size:18px}
+.empty{color:var(--mute);padding:14px;font-size:14px}
+#srch{position:absolute;inset:0;background:var(--bg);z-index:40;display:none;flex-direction:column;padding:12px}
+#srch.on{display:flex}
+#srch .row{display:flex;gap:8px;align-items:center}
+#srch input{flex:1;background:var(--btn);border:1.5px solid var(--line);border-radius:16px;color:#fff;font:inherit;font-size:17px;padding:12px 14px;outline:0}
+#srch input:focus{border-color:#6a55e8}
+#res{flex:1;overflow-y:auto;margin-top:10px}
+.r{padding:12px;border-radius:14px;cursor:pointer}.r:hover{background:#ffffff12}.r small{display:block;color:var(--mute);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toast{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);background:#1b1838;border:1px solid var(--line);padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}#toast.on{opacity:1}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+.a code{background:#ffffff18;padding:1px 5px;border-radius:6px;font-size:.92em}
+.a pre{background:#000;border:1px solid var(--line);border-radius:12px;padding:10px;overflow-x:auto;white-space:pre;margin:8px 0}.a pre code{background:none;padding:0}
+.act{align-self:flex-start;display:flex;gap:4px;margin:-2px 0 6px 6px}
+.act button{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;padding:4px 8px;border-radius:10px;cursor:pointer}.act button:hover{background:#ffffff12}
+#send .ss{display:none}#send.stop .ss{display:block}#send.stop .sp2{display:none}
+.ci [contenteditable=true]{outline:1px solid var(--c);border-radius:6px;padding:2px 4px;text-overflow:clip}
+.ci i{font-style:normal;color:var(--mute);padding:2px 6px}
+.fc img{width:26px;height:26px;border-radius:6px;object-fit:cover}
+#toast{white-space:nowrap}.bar textarea:focus-visible{outline:none}
+#bMic.rec{background:#ff3d6e22;border-radius:50%;animation:pulse 1.2s infinite}#bMic.rec svg{stroke:#ff6b8f}@keyframes pulse{50%{box-shadow:0 0 0 8px #ff3d6e22}}
+#upg{position:absolute;inset:0;background:#000b;z-index:50;display:none;align-items:flex-end}#upg.on{display:flex}
+.sheet{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:26px 26px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 0 14px;font-size:22px}.plans{display:flex;gap:10px;margin-bottom:16px}
+.pl{flex:1;border:1.5px solid var(--line);border-radius:18px;padding:14px;font-size:15px}.pl.on{border-color:#7a4cff;background:#7a4cff18}.pl small{display:block;margin-top:6px;color:var(--mute);line-height:1.5;font-size:13px}
+.lnk{display:block;width:100%;background:none;border:0;color:var(--mute);font:inherit;padding:12px;cursor:pointer}
+.cb{margin:8px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#05040d;max-width:100%;white-space:normal}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 6px 5px 12px;background:#14122b;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
+.ch div{display:flex;gap:2px}
+.ch button{background:none;border:0;color:var(--mute);font:inherit;font-size:12px;padding:6px 9px;border-radius:8px;cursor:pointer}.ch button:hover{background:#ffffff14;color:#fff}
+.ch button[data-k=run]{color:var(--c);font-weight:600}
+.a .cb pre{border:0;border-radius:0;margin:0;background:none;padding:12px 14px;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:2}
+.a .cb code,#pvc code{font:inherit;background:none;padding:0}
+.tc{color:#6f7a99;font-style:italic}.ts{color:#9ef0a8}.tn{color:#ffb86b}.tk{color:#c792ff}.tf{color:#6ec9ff}.tg{color:#ff7a9c}
+.msg.a:has(.cb){width:100%;max-width:100%}
+#pv{position:absolute;inset:0;background:var(--bg);z-index:45;display:none;flex-direction:column}#pv.on{display:flex}
+.pvh{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}.pvh span{flex:1;font-weight:600}
+.pvh .tb{background:var(--btn);border:1px solid var(--line);color:var(--mute);border-radius:12px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}.pvh .tb.on{color:#fff;border-color:#6a55e8}
+#pvf{flex:1;border:0;background:#fff;width:100%}
+#pvc{flex:1;margin:0;overflow:auto;padding:14px;display:none;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#05040d;white-space:pre;tab-size:2}
+#toast{z-index:80}
+#auth{position:absolute;inset:0;background:var(--bg);z-index:70;display:none;overflow-y:auto;padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px))}#auth.on{display:block}
+.abox{max-width:380px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:stretch}
+.abox>img{width:84px;height:auto;align-self:center}
+.abox .brand{text-align:center}
+.aS{color:var(--mute);margin:0 0 20px;font-size:16px}
+.pb{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:52px;border-radius:16px;background:var(--btn);border:1.5px solid var(--line);color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer;margin-bottom:10px;transition:transform .12s,border-color .2s}.pb:hover{border-color:#5a52a8}.pb:active{transform:scale(.98)}
+.pb svg{width:22px;height:22px;flex:none}
+.or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:13px;margin:10px 0 14px}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+#aForm{display:flex;flex-direction:column;gap:10px;text-align:left}
+#aForm input{width:100%;background:var(--btn);border:1.5px solid var(--line);border-radius:16px;color:#fff;font:inherit;font-size:16px;padding:14px;outline:0}#aForm input:focus{border-color:#6a55e8}
+.pw{position:relative}.pw input{padding-right:64px}.pw button{position:absolute;right:6px;top:6px;bottom:6px;background:none;border:0;color:var(--mute);font:inherit;font-size:14px;padding:0 10px;cursor:pointer;border-radius:10px}
+#aErr{color:#ff7a9c;font-size:14px;min-height:18px;margin:0}
+#aGo{height:52px;border:0;border-radius:16px;background:linear-gradient(135deg,#8a2bff,#4a3df0);box-shadow:0 0 18px #6a3cff66;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}#aGo:disabled{opacity:.55}
+.al{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;padding:10px;cursor:pointer}.al b{color:#c7b8ff}
+.terms{color:var(--mute);font-size:12px;line-height:1.5;margin:8px 0 0}
+#uRow{display:none;align-items:center;gap:10px;border-top:1px solid var(--line);padding:12px 4px 0;margin-top:8px}#uRow.on{display:flex}
+#uRow .av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));display:grid;place-items:center;font-weight:700;flex:none}
+#uRow div{flex:1;min-width:0;font-size:14px}#uRow small{display:block;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#uRow button{background:none;border:1px solid var(--line);color:#fff;font:inherit;font-size:13px;padding:7px 10px;border-radius:10px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <button class="ib" id="bMenu" aria-label="Chats"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <div class="sp"></div>
+  <button class="ib" id="bNew" aria-label="New chat" style="width:64px"><svg viewBox="0 0 24 24"><path d="M12 4H7a3 3 0 00-3 3v10a3 3 0 003 3h10a3 3 0 003-3v-5"/><path d="M18.5 3.5a2.1 2.1 0 013 3L12 16l-4 1 1-4z"/></svg></button>
+  <button class="ib" id="bUp" aria-label="Upgrade" style="width:56px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16V8M8.5 11.5L12 8l3.5 3.5"/></svg></button>
+  <button class="ib" id="bMore" aria-label="More" style="width:50px"><svg viewBox="0 0 24 24" style="fill:#fff"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button>
+</header>
+<div id="menu">
+  <button data-a="export">Export chat (.txt)</button>
+  <button data-a="clear">Clear this chat</button>
+  <button data-a="copy">Copy conversation</button>
+  <button data-a="delall">Delete all chats</button>
+</div>
+<main id="main">
+  <div id="hero">
+    <img id="logo" alt="" width="735" height="618" src="data:image/png;base64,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
+    <div class="brand">NAIVORA</div>
+    <p class="tag">How can I help you today?</p>
+  </div>
+</main>
+<footer>
+  <div id="chips"></div>
+  <div class="bar">
+    <button class="g" id="bAttach" aria-label="Attach file"><svg viewBox="0 0 24 24"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l9-9a3.7 3.7 0 015.2 5.2l-9 9a1.8 1.8 0 01-2.6-2.6l8.2-8.2"/></svg></button>
+    <textarea id="inp" rows="1" placeholder="Ask NAIVORA" aria-label="Message"></textarea>
+    <button class="g" id="bMic" aria-label="Voice input" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11.5a7 7 0 0014 0M12 18.5v3M8.5 21.5h7"/></svg></button>
+    <button id="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M21 3L3 10.5l7 3 3 7z"/></svg></button>
+  </div>
+  <input type="file" id="file" hidden multiple accept="image/*,.txt,.md,.json,.csv,.js,.py,.html,.css">
+</footer>
+<div class="scrim" id="scrim"></div>
+<aside id="drawer"><button class="nc" id="dNew">＋ New chat</button><button id="bSearch" class="ci" style="width:100%;background:none;border:0;color:#fff;font:inherit;text-align:left;margin-bottom:6px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>Search chats</span></button><div id="list"></div></aside>
+<section id="srch"><div class="row"><input id="sq" placeholder="Search chats" autocomplete="off"><button class="ib" id="sx" aria-label="Close search" style="width:48px"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="res"></div></section>
+<section id="upg" role="dialog" aria-label="Upgrade"><div class="sheet"><h2>Upgrade to NAIVORA Pro</h2><div class="plans"><div class="pl"><b>Free</b><small>Basic chats<br>Standard speed</small></div><div class="pl on"><b>Pro</b><small>Unlimited chats<br>Priority speed<br>Longer attachments</small></div></div><button class="nc" id="upGo" style="width:100%;justify-content:center">Upgrade</button><button id="upNo" class="lnk">Not now</button></div></section>
+<section id="pv" role="dialog" aria-label="Preview"><div class="pvh"><span id="pvt">Preview</span><button class="tb on" id="pvP">Preview</button><button class="tb" id="pvK">Code</button><button class="ib" id="pvX" aria-label="Close" style="width:44px;height:38px"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><iframe id="pvf" sandbox="allow-scripts" title="Preview"></iframe><pre id="pvc"></pre></section>
+<section id="auth" role="dialog" aria-label="Sign in"><div class="abox"><img id="aLogo" alt="" width="84"><div class="brand" style="font-size:38px;margin:10px 0 4px">NAIVORA</div><p class="aS" id="aSub">Sign in to continue</p>
+<button class="pb" type="button" data-p="google"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.5-4.1 7-10.2 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
+<button class="pb" type="button" data-p="mentapost"><svg viewBox="0 0 24 24"><defs><linearGradient id="mpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b2cff"/><stop offset="1" stop-color="#22e4ff"/></linearGradient></defs><rect width="24" height="24" rx="7" fill="url(#mpg)"/><path d="M6.5 17V7l5.5 6 5.5-6v10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Continue with Mentapost</button>
+<div class="or"><span>or use email</span></div>
+<form id="aForm" novalidate><input id="aNm" type="text" placeholder="Full name" autocomplete="name" style="display:none"><input id="aEm" type="email" placeholder="Email" autocomplete="email" inputmode="email"><div class="pw"><input id="aPw" type="password" placeholder="Password (8+ characters)" autocomplete="current-password"><button type="button" id="aSh">Show</button></div><p id="aErr" role="alert"></p><button id="aGo" type="submit">Sign in</button></form>
+<button class="al" type="button" id="aFg">Forgot password?</button><button class="al" type="button" id="aTg">New here? <b>Create account</b></button>
+<p class="terms">By continuing you agree to the Terms of Service and Privacy Policy.</p></div></section>
+<div id="toast"></div>
+</div>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const KEY="naivora.chats.v1",SYS="You are NAIVORA, a friendly, concise AI assistant in a mobile chat app. Keep answers short. You may use **bold**, `code`, fenced code blocks with a language tag such as ```html or ```js (always use them for any code) and '- ' lists.";
+let chats=[],cur=null,files=[],busy=false,ctrl=null,sampleP=null,pend=false;
+try{chats=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){chats=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(chats))}catch(e){}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=t=>t.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KW=/^(?:function|return|const|let|var|if|else|for|while|do|switch|case|break|continue|class|extends|new|this|import|export|from|default|try|catch|finally|throw|async|await|yield|typeof|instanceof|in|of|null|undefined|true|false|void|def|elif|lambda|with|as|pass|None|True|False|self|and|or|not|is|fn|mut|pub|impl|use|match|struct|enum|interface|type|public|private|static|final|int|float|double|bool|package|func|defer|SELECT|FROM|WHERE|INSERT|UPDATE|DELETE|JOIN|ON|CREATE|TABLE|AND|OR|NOT|NULL|AS)$/;
+const C_=/\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/.source,H_=/#[^\n]*/.source,M_=/<!-{2}[\s\S]*?(?:-{2}>|$)/.source;
+const S_=/"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|`(?:\\.|[^`\\])*`?/.source;
+const N_=/\b\d+(?:\.\d+)?\b/.source,F_=/[A-Za-z_$][\w$]*(?=\s*\()/.source,G_=/<\/?[A-Za-z][\w-]*|\/?>/.source,W_=/[A-Za-z_$][\w$]*/.source;
+const RUN={html:"Preview",svg:"Preview",js:"Run",javascript:"Run"};
+const EXT={javascript:"js",js:"js",typescript:"ts",ts:"ts",jsx:"jsx",tsx:"tsx",python:"py",py:"py",html:"html",css:"css",json:"json",bash:"sh",sh:"sh",svg:"svg",java:"java",c:"c",cpp:"cpp",go:"go",rust:"rs",rs:"rs",sql:"sql",yaml:"yml",yml:"yml",md:"md",markdown:"md",ruby:"rb",rb:"rb",php:"php",swift:"swift",kotlin:"kt"};
+function hl(code,lang){
+  const mk=/^(html|xml|svg|jsx|tsx|vue)$/.test(lang),hs=/^(py|python|sh|bash|shell|zsh|yaml|yml|rb|ruby|toml)$/.test(lang);
+  const re=new RegExp("("+(hs?H_:C_)+(mk?"|"+M_:"")+")|("+S_+")|("+N_+")|("+F_+")|("+(mk?G_:"(?!)")+")|("+W_+")","g");
+  let out="",last=0,m;
+  while((m=re.exec(code))){
+    if(!m[0]){re.lastIndex++;continue}
+    out+=esc(code.slice(last,m.index));last=re.lastIndex;
+    const e=esc(m[0]);
+    out+=m[1]?'<span class="tc">'+e+'</span>':m[2]?'<span class="ts">'+e+'</span>':m[3]?'<span class="tn">'+e+'</span>':
+      m[4]?'<span class="'+(KW.test(m[4])?"tk":"tf")+'">'+e+'</span>':m[5]?'<span class="tg">'+e+'</span>':KW.test(m[0])?'<span class="tk">'+e+'</span>':e;
+  }
+  return out+esc(code.slice(last));
+}
+function cbox(lang,code){
+  const l=lang||"text";
+  return '<div class="cb" data-lang="'+esc(l)+'"><div class="ch"><span>'+esc(l)+'</span><div><button data-k="copy">Copy</button><button data-k="dl">Save</button>'+(RUN[l]?'<button data-k="run">'+RUN[l]+'</button>':"")+'</div></div><pre><code>'+hl(code,l)+'</code></pre></div>';
+}
+const md=t=>t.split("```").map((p,i,a)=>{
+  if(i%2){const m=p.match(/^([\w+#.-]*)[ \t]*\n/);return cbox((m?m[1]:"").toLowerCase(),(m?p.slice(m[0].length):p).replace(/\n$/,""))}
+  if(i>0)p=p.replace(/^\n/,"");if(i<a.length-1)p=p.replace(/\n$/,"");
+  return esc(p).replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/^#{1,3} (.+)$/gm,"<b>$1</b>").replace(/^[-*] (.+)$/gm,"• $1");
+}).join("");
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),2000)};
+const chat=()=>chats.find(c=>c.id===cur);
+const scroll=()=>{const m=$("#main");m.scrollTop=m.scrollHeight};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);toast("Copied")}catch(_){toast("Copy not allowed here")}};
+function newChat(){cur=null;render();closeAll();$("#inp").focus()}
+function ensure(){if(!chat()){const c={id:uid(),title:"New chat",messages:[]};chats.unshift(c);cur=c.id}return chat()}
+function render(){
+  const m=$("#main"),c=chat();
+  m.querySelectorAll(".msg,.chip,.act").forEach(n=>n.remove());
+  $("#hero").style.display=c&&c.messages.length?"none":"flex";
+  if(c)c.messages.forEach((x,i)=>{addMsg(x.role,x.content,x.files);if(busy)return;const last=i===c.messages.length-1;if(x.role!=="user")acts(x.content,last);else if(last)acts(null,true)});
+  scroll();renderList();
+}
+function addMsg(role,text,fl){
+  if(fl&&fl.length){const k=document.createElement("div");k.className="chip";k.textContent="📎 "+fl.join(", ");$("#main").appendChild(k)}
+  const d=document.createElement("div");d.className="msg "+(role==="user"?"u":"a");
+  if(role==="user")d.textContent=text;else d.innerHTML=md(text);
+  $("#main").appendChild(d);scroll();return d;
+}
+function acts(text,last){
+  const r=document.createElement("div");r.className="act";
+  const b=(l,f)=>{const x=document.createElement("button");x.textContent=l;x.onclick=f;r.appendChild(x)};
+  if(text)b("Copy",()=>copy(text));if(last)b(text?"Regenerate":"Retry",regen);$("#main").appendChild(r);
+}
+function renderList(){
+  const l=$("#list");l.textContent="";
+  if(!chats.length){l.innerHTML='<div class="empty">No chats yet. Say hello!</div>';return}
+  chats.forEach(c=>{
+    const r=document.createElement("div");r.className="ci"+(c.id===cur?" cur":"");
+    const s=document.createElement("span");s.textContent=c.title;
+    const ed=document.createElement("i");ed.textContent="✎";ed.title="Rename";
+    ed.onclick=e=>{e.stopPropagation();s.contentEditable="true";s.focus();getSelection().selectAllChildren(s);
+      const done=()=>{s.contentEditable="false";c.title=s.textContent.trim()||c.title;save();renderList()};
+      s.onblur=done;s.onkeydown=k=>{if(k.key==="Enter"){k.preventDefault();s.blur()}}};
+    const x=document.createElement("b");x.textContent="×";x.title="Delete";
+    x.onclick=e=>{e.stopPropagation();chats=chats.filter(z=>z.id!==c.id);if(cur===c.id)cur=null;save();render()};
+    r.onclick=()=>{if(s.isContentEditable)return;cur=c.id;render();closeAll()};
+    r.append(s,ed,x);l.appendChild(r);
+  });
+}
+function closeAll(){["#drawer","#scrim","#menu"].forEach(s=>$(s).classList.remove("on"));$("#srch").classList.remove("on");$("#upg").classList.remove("on");$("#pv").classList.remove("on")}
+function renderChips(){
+  const w=$("#chips");w.textContent="";
+  files.forEach((f,i)=>{const e=document.createElement("div");e.className="fc";
+    if(f.blob&&f.blob.type.startsWith("image/")){const im=document.createElement("img");im.src=f.url||(f.url=URL.createObjectURL(f.blob));e.appendChild(im)}
+    const n=document.createElement("span");n.textContent=f.name.length>22?f.name.slice(0,20)+"…":f.name;
+    const x=document.createElement("b");x.textContent="×";x.onclick=()=>{if(f.url)URL.revokeObjectURL(f.url);files.splice(i,1);renderChips()};e.append(n,x);w.appendChild(e)});
+}
+const local=q=>{
+  const t=q.toLowerCase();
+  if(/^(hi|hello|hey)\b/.test(t))return "Hi! I'm NAIVORA. What would you like to explore today?";
+  if(/\b(time|date)\b/.test(t))return "It's "+new Date().toLocaleString()+" on your device.";
+  if(/\bjoke\b/.test(t))return "Why did the developer go broke? Because he used up all his cache. 😄";
+  if(/who are you|your name/.test(t))return "I'm NAIVORA, your AI assistant. Ask me anything.";
+  return "The live assistant isn't available right now, so I can only answer simple things offline. Try again in a moment.";
+};
+const getSample=()=>sampleP||(sampleP=(async()=>{try{return window.claude?await window.claude.use("sample"):null}catch(e){return null}})());
+function setBusy(v){busy=v;$("#send").classList.toggle("stop",v);$("#send").setAttribute("aria-label",v?"Stop":"Send")}
+async function gen(c,imgs){
+  $("#main").querySelectorAll(".act").forEach(n=>n.remove());
+  const bub=addMsg("a","");bub.innerHTML='<span class="t"><i></i><i></i><i></i></span>';
+  setBusy(true);let reply="";
+  const last=c.messages[c.messages.length-1];
+  ctrl=new AbortController();const my=ctrl;let offline=false;
+  try{
+    const s=await getSample();if(my.signal.aborted)throw{code:"aborted"};if(!s)throw{code:"none"};
+    let h=c.messages.filter(m=>!m.offline).slice(-20).map(m=>({role:m.role==="user"?"user":"assistant",content:m.full||m.content}));
+    while(h.length&&h[0].role!=="user")h.shift();
+    h[0]={role:"user",content:SYS+"\n\n"+h[0].content};
+    const m=$("#main"),o={cache:false,signal:my.signal,onText:({text})=>{const near=m.scrollHeight-m.scrollTop-m.clientHeight<140;reply=text;bub.innerHTML=md(text);if(near)scroll()}};
+    if(imgs&&imgs.length){try{if((await s.limits()).images)o.images=imgs;else toast("Image analysis isn't available here")}catch(_){}}
+    const r=await s(h,o);reply=(r&&r.text)||reply;
+  }catch(e){
+    if(my.signal.aborted){}
+    else{if(!reply){reply=local(last.content);offline=true}
+      if(e&&e.code==="rate_limited")toast("Too many requests. Try again shortly.");
+      else if(e&&e.code==="not_granted")toast("Permission needed for live replies")}
+  }
+  if(ctrl===my)ctrl=null;
+  if(ctrl===null)setBusy(false);
+  if(reply&&chats.includes(c)&&c.messages[c.messages.length-1]===last)c.messages.push(offline?{role:"assistant",content:reply,offline:true}:{role:"assistant",content:reply});
+  save();render();
+}
+async function send(){
+  if(busy){if(ctrl)ctrl.abort();return}
+  const inp=$("#inp"),text=inp.value.trim();
+  if(!text&&!files.length)return;
+  if(listening&&dict)dict.stop().catch(()=>{});
+  const names=files.map(f=>f.name),imgs=files.filter(f=>f.blob&&f.blob.type.startsWith("image/")).map(f=>f.blob);
+  let full=text||"Please look at the attached file(s).";
+  files.forEach(f=>{if(f.text)full+="\n\n[File: "+f.name+"]\n"+f.text;else if(!(f.blob&&f.blob.type.startsWith("image/")))full+="\n\n[Attached: "+f.name+" (content unavailable)]"});
+  const c=ensure();
+  if(!c.messages.length)c.title=(text||names[0]).slice(0,38);
+  c.messages.push({role:"user",content:text||"(attachment)",files:names,full});
+  inp.value="";inp.style.height="auto";files=[];renderChips();
+  $("#hero").style.display="none";
+  addMsg("user",text||"(attachment)",names);save();renderList();
+  gen(c,imgs);
+}
+function regen(){
+  const c=chat();if(!c||busy)return;
+  if(c.messages.length&&c.messages[c.messages.length-1].role!=="user")c.messages.pop();
+  render();gen(c,[]);
+}
+$("#send").onclick=send;
+$("#inp").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
+$("#inp").addEventListener("input",e=>{const t=e.target;t.style.height="auto";t.style.height=Math.min(t.scrollHeight,120)+"px"});
+$("#bMenu").onclick=()=>{closeAll();$("#drawer").classList.add("on");$("#scrim").classList.add("on")};
+$("#scrim").onclick=closeAll;
+$("#bNew").onclick=newChat;$("#bUp").onclick=()=>{closeAll();$("#upg").classList.add("on")};$("#upNo").onclick=closeAll;$("#upGo").onclick=()=>toast("Payments aren't connected in this demo");$("#dNew").onclick=newChat;
+$("#bMore").onclick=e=>{e.stopPropagation();const o=$("#menu").classList.contains("on");closeAll();if(!o)$("#menu").classList.add("on")};
+document.addEventListener("click",e=>{if(!e.target.closest("#menu"))$("#menu").classList.remove("on");});
+const transcript=c=>c.messages.map(m=>(m.role==="user"?"You: ":"NAIVORA: ")+m.content).join("\n\n");
+$("#menu").onclick=async e=>{
+  const a=e.target.dataset.a;if(!a)return;
+  if(a==="delall"&&!pend){pend=true;e.target.textContent="Tap again to confirm";setTimeout(()=>{pend=false;e.target.textContent="Delete all chats"},3000);return}
+  pend=false;$("#menu").classList.remove("on");
+  const c=chat();
+  if(a==="clear"){if(c){if(ctrl)ctrl.abort();c.messages=[];c.title="New chat";save();render();toast("Chat cleared")}}
+  if(a==="delall"){if(ctrl)ctrl.abort();chats=[];cur=null;save();render();toast("All chats deleted")}
+  if(a==="copy"){if(!c||!c.messages.length)return toast("Nothing to copy");copy(transcript(c))}
+  if(a==="export"){
+    if(!c||!c.messages.length)return toast("Nothing to export");
+    try{const d=await window.claude.use("downloads");if(!d)throw 0;
+      await d.save({filename:(c.title.replace(/[^\w-]+/g,"_")||"chat")+".txt",data:new Blob([transcript(c)],{type:"text/plain"})})}
+    catch(err){if(!err||err.code!=="declined")toast("Export isn't available here")}
+  }
+};
+$("#bAttach").onclick=()=>$("#file").click();
+$("#file").onchange=async e=>{
+  for(const f of e.target.files){
+    const o={name:f.name};
+    if(f.type.startsWith("image/")){if(f.size<8e6)o.blob=f;else{toast("Image is too large (8 MB max)");continue}}
+    else if(f.size<40000){try{o.text=await f.text()}catch(_){}}
+    else{toast(f.name+" is too large (40 KB max)");continue}
+    files.push(o);
+  }
+  e.target.value="";renderChips();
+};
+let dict=null,listening=false,base="";
+const setIn=t=>{const i=$("#inp");i.value=t;i.dispatchEvent(new Event("input"))};
+const join=(b,t)=>b+(b&&!/\s$/.test(b)?" ":"")+t;
+(async()=>{try{dict=window.claude?await window.claude.use("dictation"):null}catch(e){dict=null}
+  if(!dict)return;
+  dict.onPartial(({text})=>setIn(join(base,text)));
+  dict.onFinal(({text})=>{base=join(base,text);setIn(base)});
+  dict.onState(({state,reason})=>{listening=state==="listening";$("#bMic").classList.toggle("rec",listening);$("#bMic").setAttribute("aria-pressed",listening);
+    if(state==="idle"&&reason==="not_granted")toast("Microphone permission was denied")})})();
+$("#bMic").onclick=()=>{
+  if(!dict)return toast("Voice input isn't available here");
+  if(listening){dict.stop().catch(()=>{});return}
+  base=$("#inp").value;
+  dict.start().catch(e=>{if(e&&e.code==="not_granted")toast("Microphone permission was denied");else if(e&&e.code!=="dismissed")toast("Couldn't start voice input")})};
+$("#bSearch").onclick=()=>{closeAll();$("#srch").classList.add("on");$("#sq").value="";doSearch();$("#sq").focus()};
+$("#sx").onclick=()=>$("#srch").classList.remove("on");
+function doSearch(){
+  const q=$("#sq").value.trim().toLowerCase(),R=$("#res");R.textContent="";let n=0;
+  chats.forEach(c=>{
+    const hit=q&&c.messages.find(m=>m.content.toLowerCase().includes(q));
+    if(q&&!hit&&!c.title.toLowerCase().includes(q))return;
+    n++;const r=document.createElement("div");r.className="r";
+    const t=document.createElement("div");t.textContent=c.title;
+    const s=document.createElement("small");s.textContent=hit?hit.content:(c.messages.length+" messages");
+    r.append(t,s);r.onclick=()=>{cur=c.id;render();closeAll()};R.appendChild(r);
+  });
+  if(!n)R.innerHTML='<div class="empty">'+(chats.length?"No matches found.":"No chats to search yet.")+'</div>';
+}
+$("#sq").addEventListener("input",doSearch);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
+if(window.visualViewport)visualViewport.addEventListener("resize",()=>{document.documentElement.style.height=visualViewport.height+"px";scroll()});
+function pvDoc(code,lang){
+  const head='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">';
+  if(lang==="svg")return head+'<body style="margin:0;display:grid;place-items:center;min-height:100vh;background:#fff">'+code;
+  if(lang==="html")return code;
+  return head+'<body style="margin:0;padding:14px;background:#0b0a16;color:#e8e6ff;font:14px/1.5 ui-monospace,Menlo,monospace"><div id="o"></div><script>const o=document.getElementById("o"),w=(c,a)=>{const d=document.createElement("div");d.style.color=c;d.textContent=a.map(x=>typeof x==="object"?JSON.stringify(x):String(x)).join(" ");o.appendChild(d)};console.log=(...a)=>w("#e8e6ff",a);console.error=(...a)=>w("#ff7a9c",a);onerror=m=>w("#ff7a9c",[String(m)]);<\/script><script>'+code.replace(/<\/script/gi,"<\\/script")+'<\/script>';
+}
+function pvTab(t){$("#pvf").style.display=t==="p"?"block":"none";$("#pvc").style.display=t==="p"?"none":"block";$("#pvP").classList.toggle("on",t==="p");$("#pvK").classList.toggle("on",t!=="p")}
+function openPv(code,lang){
+  $("#pvt").textContent=RUN[lang]==="Run"?"Output":"Preview";
+  $("#pvf").srcdoc=pvDoc(code,lang);$("#pvc").innerHTML=hl(code,lang);
+  pvTab("p");$("#pv").classList.add("on");
+}
+async function saveFile(name,text){
+  try{const d=await window.claude.use("downloads");if(!d)throw 0;await d.save({filename:name,data:new Blob([text],{type:"text/plain"})})}
+  catch(e){if(e&&e.code==="declined")return;
+    try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download=name;a.click()}catch(_){toast("Save isn't available here")}}
+}
+$("#main").addEventListener("click",e=>{
+  const b=e.target.closest(".cb [data-k]");if(!b)return;
+  const cb=b.closest(".cb"),code=cb.querySelector("code").textContent,lang=cb.dataset.lang,k=b.dataset.k;
+  if(k==="copy"){copy(code);b.textContent="Copied ✓";setTimeout(()=>{b.textContent="Copy"},1500)}
+  else if(k==="dl")saveFile("naivora."+(EXT[lang]||"txt"),code);
+  else if(k==="run")openPv(code,lang);
+});
+$("#pvP").onclick=()=>pvTab("p");$("#pvK").onclick=()=>pvTab("k");
+$("#pvX").onclick=()=>{$("#pv").classList.remove("on");$("#pvf").srcdoc=""};
+const UK="naivora.user.v1",AUTH={google:"",mentapost:"",api:""};
+let user=null,amode="in";
+try{user=JSON.parse(localStorage.getItem(UK)||"null")}catch(e){}
+const aErr=t=>{$("#aErr").textContent=t||""};
+function renderUser(){
+  const r=$("#uRow");r.classList.toggle("on",!!user);if(!user)return;
+  r.querySelector(".av").textContent=(user.name||"?").charAt(0).toUpperCase();
+  r.querySelector("b").textContent=user.name||"Signed in";r.querySelector("small").textContent=user.email||user.provider+(user.demo?" (demo)":"");
+}
+function showAuth(){$("#aLogo").src=$("#logo").src;$("#auth").classList.add("on")}
+function finish(u){
+  user=u;try{localStorage.setItem(UK,JSON.stringify(u))}catch(e){}
+  $("#auth").classList.remove("on");$("#aPw").value="";aErr("");renderUser();toast("Signed in as "+(u.name||"you"));
+}
+function setAMode(m){
+  amode=m;const up=m==="up";
+  $("#aNm").style.display=up?"block":"none";$("#aGo").textContent=up?"Create account":"Sign in";
+  $("#aSub").textContent=up?"Create your account":"Sign in to continue";
+  $("#aPw").autocomplete=up?"new-password":"current-password";
+  $("#aTg").innerHTML=up?"Have an account? <b>Sign in</b>":"New here? <b>Create account</b>";
+  $("#aFg").style.display=up?"none":"";aErr("");
+}
+document.querySelectorAll("#auth .pb").forEach(b=>b.onclick=()=>{
+  const p=b.dataset.p;
+  if(AUTH[p]){location.href=AUTH[p];return}
+  finish({name:p==="google"?"Google user":"Mentapost user",provider:p,demo:true});
+});
+$("#aTg").onclick=()=>setAMode(amode==="in"?"up":"in");
+$("#aFg").onclick=()=>toast("Password reset isn't connected yet");
+$("#aSh").onclick=()=>{const i=$("#aPw"),h=i.type==="password";i.type=h?"text":"password";$("#aSh").textContent=h?"Hide":"Show"};
+$("#aForm").onsubmit=async e=>{
+  e.preventDefault();
+  const em=$("#aEm").value.trim(),pw=$("#aPw").value,nm=$("#aNm").value.trim();
+  if(amode==="up"&&!nm)return aErr("Enter your name.");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return aErr("Enter a valid email address.");
+  if(pw.length<8)return aErr("Password must be at least 8 characters.");
+  aErr("");
+  if(!AUTH.api)return finish({name:nm||em.split("@")[0],email:em,provider:"email",demo:true});
+  const g=$("#aGo");g.disabled=true;
+  try{
+    const r=await fetch(AUTH.api+(amode==="up"?"/register":"/login"),{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify({email:em,password:pw,name:nm})});
+    const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Something went wrong. Try again.");
+    finish({name:d.name||nm||em.split("@")[0],email:em,provider:"email"});
+  }catch(x){aErr(x.message)}
+  g.disabled=false;
+};
+const ur=document.createElement("div");ur.id="uRow";ur.innerHTML='<span class="av"></span><div><b></b><small></small></div><button type="button">Sign out</button>';
+$("#drawer").appendChild(ur);
+ur.querySelector("button").onclick=()=>{user=null;try{localStorage.removeItem(UK)}catch(e){}closeAll();renderUser();setAMode("in");showAuth()};
+renderUser();if(!user)showAuth();
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Innovation Hub | NAIVORA</title>
+<style>
+:root{--bg:#000;--panel:#0b0a16;--line:#2a2745;--txt:#fff;--mute:#a49bdc;--p1:#9b2cff;--p2:#5b3cf0;--c:#22e4ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--txt);font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{width:100%;min-height:100dvh;margin:0;padding:20px clamp(16px,3vw,44px) 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 28px}
+.brand{font-size:22px;font-weight:850;letter-spacing:.5px;background:linear-gradient(90deg,#a21cff,#5b57f5 55%,#26d9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.back{color:#fff;text-decoration:none;border:1px solid var(--line);background:var(--panel);padding:10px 14px;border-radius:12px;font-size:14px}
+.back:hover{border-color:var(--p1)}
+.hero{padding:28px 20px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#17102b,#090814 70%);margin-bottom:18px}
+.tag{display:inline-block;color:var(--c);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px}
+h1{font-size:clamp(30px,8vw,46px);line-height:1.08;margin:0 0 12px}
+p{color:var(--mute);line-height:1.65;margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{padding:19px;border:1px solid var(--line);border-radius:17px;background:var(--panel)}
+.card h2{font-size:17px;margin:0 0 8px}
+.card p{font-size:14px}
+.note{margin-top:18px;padding:15px;border:1px solid #49306c;border-radius:14px;background:#120c20;color:#c9c0f3;font-size:13px;line-height:1.6}
+footer{padding:28px 4px 0;color:#77718f;font-size:12px;text-align:center}
+.hub-tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px;margin:0 0 14px}
+.hub-tools input,.hub-tools select{min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#05040d;color:var(--txt);font:inherit}
+.hub-tools a,.hub-card a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:#fff;text-decoration:none;font-size:13px;font-weight:650}
+.hub-tools a.primary-link{background:linear-gradient(120deg,var(--p1),var(--p2));border-color:transparent}
+.hub-status{min-height:24px;margin:0 0 12px;color:var(--mute);font-size:13px}
+.hub-card{display:flex;flex-direction:column;gap:11px}.hub-card .meta{display:flex;gap:7px;flex-wrap:wrap}.hub-card .meta span{padding:4px 8px;border:1px solid var(--line);border-radius:999px;color:var(--mute);font-size:11px}.hub-card a{align-self:flex-start;margin-top:auto}
+@media(max-width:640px){.hub-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hub-tools input{grid-column:1/-1}.hub-tools a{min-height:44px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">NAIVORA</div><a class="back" href="/">← Back to NAIVORA</a></header>
+<section class="hero">
+<div class="tag">NAIVORA · YOUR NEXT CHAPTER</div>
+<h1>Innovation Hub</h1>
+<p>Discover ideas, explore projects and get inspired to create.</p>
+</section>
+<section class="note" style="margin:0 0 16px">Browse active NAIVORA teams, explore their public project summaries, and open a team to join or request access.</section>
+<div class="hub-tools"><input id="projectSearch" type="search" maxlength="100" placeholder="Search projects or interests" aria-label="Search projects"><select id="categoryFilter" aria-label="Filter by category"><option value="">All categories</option></select><a href="/teams.html">Teams</a><a class="primary-link" href="/teams.html?create=1">Start a project</a></div>
+<div id="hubStatus" class="hub-status" role="status" aria-live="polite">Loading projects…</div>
+<section id="projectGrid" class="cards" aria-label="Team projects"></section>
+<div class="note">A project opens in Teams. Review its details before joining; private teams may require approval. Keep personal contact details private.</div>
+<footer>NAIVORA · Discover. Create. Build.</footer>
+</main>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),grid=$("projectGrid"),status=$("hubStatus"),search=$("projectSearch"),category=$("categoryFilter");
+ let projects=[];
+ const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function render(){
+  const query=search.value.trim().toLowerCase(),selected=category.value;
+  const shown=projects.filter(p=>(!selected||p.category===selected)&&(!query||[p.name,p.mission,p.category].some(x=>String(x||"").toLowerCase().includes(query))));
+  status.textContent=shown.length?shown.length+" project"+(shown.length===1?"":"s")+" found.":"No projects match that search yet.";
+  if(!shown.length){grid.innerHTML='<article class="card"><h2>No matching projects</h2><p>Try a different search or start a new project.</p><a href="/teams.html?create=1">Start a project</a></article>';return}
+  grid.innerHTML=shown.map(p=>'<article class="card hub-card"><h2>'+escapeHtml(p.name||"Team project")+'</h2><p>'+escapeHtml(p.mission||"A NAIVORA team project.")+'</p><div class="meta"><span>'+escapeHtml(p.category||"General")+'</span><span>'+escapeHtml(p.visibility==="private"?"Private team":Number(p.joined)===1?"Joined":"Open team")+'</span></div><a href="/teams.html?team='+encodeURIComponent(p.id)+'">View in Teams</a></article>').join("");
+ }
+ async function load(){
+  status.textContent="Loading projects…";grid.replaceChildren();
+  try{
+   const response=await fetch("/api/teams",{headers:{"Accept":"application/json"},cache:"no-store"});const data=await response.json().catch(()=>({}));
+   if(!response.ok||!data.success||!Array.isArray(data.teams))throw new Error(data.error||"Projects could not be loaded.");
+   projects=data.teams;
+   const categories=[...new Set(projects.map(p=>String(p.category||"General").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+   category.replaceChildren(new Option("All categories",""),...categories.map(value=>new Option(value,value)));
+   render();
+  }catch(error){status.textContent=error.message||"Projects could not be loaded.";grid.innerHTML='<article class="card"><h2>Unable to load projects</h2><p>Check that NAIVORA is running, then try again.</p><button class="secondary" id="retryProjects" type="button">Try again</button></article>';$("retryProjects").onclick=load}
+ }
+ search.addEventListener("input",render);category.addEventListener("change",render);load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,374 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --purple: #8b20ff;
+    --purple-light: #633cff;
+    --panel: #0c0918;
+    --border: #252036;
+    --muted: #9385c6;
+}
+
+body {
+    background: #000;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+/* Top browser-style header */
+
+.topbar {
+    height: 65px;
+    background: #202326;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+}
+
+.brand-small {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.address {
+    flex: 1;
+    background: #303438;
+    padding: 18px 25px;
+    border-radius: 35px;
+    font-size: 14px;
+}
+
+.topbar button {
+    color: white;
+    background: none;
+    border: none;
+    font-size: 25px;
+}
+
+/* Main toolbar */
+
+.toolbar {
+    height: 100px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 22px;
+}
+
+.toolbar-right {
+    display: flex;
+    gap: 12px;
+}
+
+.tool-btn {
+    background: #0b0917;
+    border: 1px solid #242036;
+    color: white;
+    border-radius: 27px;
+    min-width: 76px;
+    height: 76px;
+    font-size: 29px;
+}
+
+#sidebarBtn {
+    min-width: 86px;
+}
+
+/* Welcome screen */
+
+.main-content {
+    height: calc(100dvh - 165px);
+    position: relative;
+}
+
+.welcome {
+    position: absolute;
+    top: 40%;
+    left: 0;
+    width: 100%;
+    transform: translateY(-50%);
+    text-align: center;
+}
+
+.naivora-logo {
+    width: 180px;
+    height: 150px;
+    margin: 0 auto 8px;
+}
+
+.naivora-logo svg {
+    width: 100%;
+    height: 100%;
+}
+
+.welcome h1 {
+    font-size: clamp(45px, 13vw, 75px);
+    letter-spacing: 2px;
+    font-weight: 800;
+    background: linear-gradient(
+        90deg,
+        #a000ff,
+        #5744ff,
+        #00d9e9
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.welcome h2 {
+    font-size: clamp(23px, 6vw, 34px);
+    margin-top: 18px;
+    font-weight: 500;
+}
+
+/* Message area */
+
+.messages {
+    position: absolute;
+    inset: 15px 15px 105px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.message {
+    padding: 14px 17px;
+    border-radius: 18px;
+    max-width: 85%;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.user-message {
+    align-self: flex-end;
+    background: #4820a5;
+}
+
+.assistant-message {
+    align-self: flex-start;
+    background: #151121;
+}
+
+/* Message composer */
+
+.composer {
+    position: absolute;
+    bottom: 18px;
+    left: 3%;
+    width: 94%;
+    height: 88px;
+    border: 1px solid #29213e;
+    background: #0c0918;
+    border-radius: 55px;
+    display: flex;
+    align-items: center;
+    padding: 9px 12px;
+    gap: 12px;
+}
+
+.composer input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    font-size: 19px;
+}
+
+.composer input::placeholder {
+    color: var(--muted);
+}
+
+.composer button {
+    color: white;
+    border: none;
+    background: transparent;
+    font-size: 28px;
+    min-width: 32px;
+}
+
+.composer .send-btn {
+    width: 65px;
+    height: 65px;
+    min-width: 65px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #a000ff, #573cff);
+    font-size: 30px;
+}
+
+/* Sidebar */
+
+.sidebar {
+    position: fixed;
+    z-index: 5;
+    top: 165px;
+    bottom: 0;
+    left: 0;
+    width: min(82%, 360px);
+    background: #090613;
+    border-right: 1px solid #29213e;
+    padding: 24px 22px;
+    transform: translateX(-105%);
+    transition: transform .25s ease;
+    overflow-y: auto;
+}
+
+.sidebar.open {
+    transform: translateX(0);
+}
+
+.new-chat,
+.upgrade-btn {
+    width: 100%;
+    border: none;
+    border-radius: 27px;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    padding: 20px;
+    background: linear-gradient(110deg, #a000ff, #6038ef);
+}
+
+#searchChats {
+    width: 100%;
+    margin: 25px 0;
+    padding: 15px 5px;
+    background: transparent;
+    color: white;
+    border: none;
+    outline: none;
+    font-size: 18px;
+}
+
+#searchChats::placeholder {
+    color: white;
+}
+
+.chat-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 20px 0;
+    font-size: 17px;
+}
+
+.chat-title {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-item button {
+    color: #a994ed;
+    background: none;
+    border: none;
+    padding: 6px;
+    font-size: 18px;
+}
+
+/* Upgrade popup */
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 10;
+    inset: 0;
+    background: rgba(0, 0, 0, .65);
+    align-items: flex-end;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.upgrade-panel {
+    width: 100%;
+    background: #0c0918;
+    border: 1px solid #29213e;
+    border-radius: 32px 32px 0 0;
+    padding: 38px 25px 45px;
+}
+
+.upgrade-panel h2 {
+    font-size: 27px;
+    margin-bottom: 30px;
+}
+
+.plans {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.plan {
+    border: 1px solid #343047;
+    border-radius: 28px;
+    padding: 24px 15px;
+    min-height: 190px;
+}
+
+.plan h3 {
+    font-size: 22px;
+    margin-bottom: 15px;
+}
+
+.plan p {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 2;
+}
+
+.pro-plan {
+    border: 2px solid #7044ff;
+    background: #151027;
+}
+
+.upgrade-btn {
+    margin-top: 28px;
+}
+
+.not-now {
+    display: block;
+    margin: 30px auto 0;
+    color: var(--muted);
+    background: transparent;
+    border: none;
+    font-size: 21px;
+    padding: 12px;
+}
+
+/* Smaller phones */
+
+@media (max-width: 380px) {
+    .toolbar {
+        padding: 12px;
+    }
+
+    .tool-btn {
+        min-width: 57px;
+        height: 62px;
+    }
+
+    .toolbar-right {
+        gap: 6px;
+    }
+
+    .welcome h2 {
+        font-size: 22px;
+    }
+
+    .plan {
+        padding: 18px 10px;
+    }
+}

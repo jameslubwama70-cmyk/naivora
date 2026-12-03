@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <title>NAIVORA AI</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="brand-small">‹/›</div>
+        <div class="address">NAIVORA</div>
+        <button id="refreshBtn">↻</button>
+        <button id="topMenuBtn">⋮</button>
+    </header>
+
+    <div class="toolbar">
+        <button id="sidebarBtn" class="tool-btn">☰</button>
+
+        <div class="toolbar-right">
+            <button id="newChatBtn" class="tool-btn">▱</button>
+            <button id="uploadBtn" class="tool-btn">⇧</button>
+            <button id="moreBtn" class="tool-btn">⋮</button>
+        </div>
+    </div>
+
+    <aside id="sidebar" class="sidebar">
+        <button id="sidebarNewChat" class="new-chat">
+            + New chat
+        </button>
+
+        <input id="searchChats" placeholder="⌕  Search chats">
+
+        <div id="chatList"></div>
+    </aside>
+
+    <main class="main-content">
+
+        <section id="welcomeScreen" class="welcome">
+            <div class="naivora-logo">
+                <svg viewBox="0 0 200 150" aria-label="NAIVORA logo">
+                    <defs>
+                        <linearGradient id="logoGradient">
+                            <stop offset="0%" stop-color="#9b00ff"/>
+                            <stop offset="50%" stop-color="#075dff"/>
+                            <stop offset="100%" stop-color="#00e5d4"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M25 120 V30 Q25 5 48 25 L152 125 Q175 145 175 115 V30"
+                        fill="none" stroke="url(#logoGradient)"
+                        stroke-width="37" stroke-linecap="round"
+                        stroke-linejoin="round"/>
+                </svg>
+            </div>
+
+            <h1>NAIVORA</h1>
+            <h2>How can I help you today?</h2>
+        </section>
+
+        <section id="messages" class="messages"></section>
+
+        <div class="composer">
+            <button id="attachBtn">♧</button>
+            <input id="messageInput"
+                placeholder="Ask NAIVORA"
+                autocomplete="off">
+            <button id="micBtn">♩</button>
+            <button id="sendBtn" class="send-btn">➤</button>
+        </div>
+
+    </main>
+
+    <div id="upgradeModal" class="modal">
+        <div class="upgrade-panel">
+            <h2>Upgrade to NAIVORA Pro</h2>
+
+            <div class="plans">
+                <div class="plan">
+                    <h3>Free</h3>
+                    <p>Basic chats</p>
+                    <p>Standard speed</p>
+                </div>
+
+                <div class="plan pro-plan">
+                    <h3>Pro</h3>
+                    <p>Unlimited chats</p>
+                    <p>Priority speed</p>
+                    <p>Longer attachments</p>
+                </div>
+            </div>
+
+            <button id="upgradeBtn" class="upgrade-btn">
+                Upgrade
+            </button>
+
+            <button id="closeUpgrade" class="not-now">
+                Not now
+            </button>
+        </div>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>

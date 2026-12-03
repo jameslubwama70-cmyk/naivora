@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI image generation – phone screen</title>
+<style>
+:root{--bg:#0e0b1f;--card:#181331;--line:#2d2656;--p:#7c5cff;--p2:#b06cff;--t:#f2f0ff;--m:#9a94c4;--ok:#35d49a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;display:grid;place-items:center;color:var(--t);
+  background:radial-gradient(circle at 30% 8%,#2c2160,#0a0818 62%);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.phone{position:relative;width:372px;height:min(780px,100vh - 24px);border:10px solid #1c1b26;border-radius:46px;
+  background:var(--bg);box-shadow:0 30px 80px #000a,0 0 0 2px #3a3950;overflow:hidden;display:flex;flex-direction:column}
+.phone:before{content:"";position:absolute;top:8px;left:50%;width:92px;height:24px;border-radius:14px;background:#000;transform:translateX(-50%);z-index:5}
+@media(max-width:500px){body{display:block}.phone{width:100vw;height:100dvh;border:0;border-radius:0;box-shadow:none}.phone:before{display:none}}
+.sb{display:flex;justify-content:space-between;padding:12px 22px 4px;font-size:13px;font-weight:600}
+.scr{flex:1;overflow-y:auto;padding:6px 16px 18px;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
+.top{display:flex;align-items:center;justify-content:space-between;margin:6px 0 12px}.top h1{margin:0;font-size:22px}
+.pill{font-size:12px;color:var(--m);border:1px solid var(--line);border-radius:14px;padding:5px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--m);margin-bottom:6px}
+#prompt{min-height:44px;line-height:1.4;font-size:15px}#prompt em{font-style:normal;color:var(--p2)}
+.cur:after{content:"";display:inline-block;width:2px;height:15px;background:var(--p2);margin-left:2px;vertical-align:-2px;animation:bl .8s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}.chips span{font-size:12px;background:#221b46;border:1px solid var(--line);border-radius:12px;padding:5px 9px;color:#cfc8ff}
+.stage{position:relative;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#noise{image-rendering:pixelated;mix-blend-mode:normal;opacity:0;transition:opacity .1s}
+.badge{position:absolute;z-index:3;font-size:11px;font-weight:600;background:#0009;backdrop-filter:blur(6px);border-radius:10px;padding:4px 8px}
+#b1{top:10px;left:10px}#b2{top:10px;right:10px;color:var(--ok);display:none}
+.scan{position:absolute;left:0;right:0;height:46px;z-index:2;top:-50px;background:linear-gradient(transparent,#b9a8ff99,transparent);display:none}
+.scan.on{display:block;animation:sc 1s ease-in-out forwards}@keyframes sc{to{top:100%}}
+.bar{height:6px;border-radius:4px;background:#241d4b;margin:12px 0 4px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p),var(--p2));transition:width .15s}
+.meta{display:flex;justify-content:space-between;font-size:12px;color:var(--m)}
+.steps{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
+.steps li{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--m)}
+.steps b{width:20px;height:20px;border-radius:50%;border:2px solid #3b3470;display:grid;place-items:center;font-size:11px;flex:none}
+.steps li.on{color:var(--t)}.steps li.on b{border-color:var(--p2);border-top-color:transparent;animation:sp .8s linear infinite}
+.steps li.ok{color:var(--t)}.steps li.ok b{background:var(--ok);border-color:var(--ok);color:#06241a;animation:none}.steps li.ok b:after{content:"✓"}
+@keyframes sp{to{transform:rotate(360deg)}}
+.go{width:100%;height:50px;border:0;border-radius:16px;font:700 16px system-ui;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,var(--p),var(--p2));box-shadow:0 8px 22px #7c5cff55}.go:disabled{opacity:.55;cursor:default}
+.acts{display:none;gap:8px;margin-top:10px}.acts button{flex:1;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--t);font:600 13px system-ui;cursor:pointer}
+.vars{display:none;margin-top:12px}.vars .g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.vars canvas{width:100%;aspect-ratio:1;border-radius:12px;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="phone" role="img" aria-label="Phone screen showing an AI image being generated">
+  <div class="sb"><span id="clock">9:41</span><span>5G ▮▮▮ 🔋</span></div>
+  <div class="scr">
+    <div class="top"><h1>Create</h1><span class="pill">✨ Image model</span></div>
+
+    <div class="card"><div class="lab">Prompt</div><div id="prompt" class="cur"></div></div>
+    <div class="chips"><span>Steps 30</span><span>CFG 7.5</span><span>Sampler DPM++</span><span id="seed">Seed —</span><span>1:1</span></div>
+
+    <div class="stage">
+      <canvas id="img"></canvas><canvas id="noise"></canvas><div class="scan" id="scan"></div>
+      <span class="badge" id="b1">Waiting…</span><span class="badge" id="b2">2048 × 2048</span>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="meta"><span id="stepTxt">Step 0 / 30</span><span id="eta">Ready</span></div>
+
+    <ul class="steps" id="steps">
+      <li><b></b>Understanding your prompt</li>
+      <li><b></b>Enhancing details</li>
+      <li><b></b>Creating random noise</li>
+      <li><b></b>Denoising step by step</li>
+      <li><b></b>Upscaling to high resolution</li>
+    </ul>
+
+    <button class="go" id="go">Generate</button>
+    <div class="acts" id="acts"><button id="dl">⬇ Save</button><button id="again">↻ Remix</button></div>
+    <div class="vars" id="vars"><div class="lab">Variations</div><div class="g" id="vg"></div></div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const STEPS=30,W=512,cv=$("#img"),cx=cv.getContext("2d"),nz=$("#noise"),nx=nz.getContext("2d");
+cv.width=cv.height=W;nz.width=nz.height=128;
+
+/* The "finished picture" is drawn with code so the demo needs no image files. */
+function scene(c,w){
+  let g=c.createLinearGradient(0,0,0,w*.65);
+  [[0,"#1b1456"],[.45,"#8a3fa8"],[.75,"#ff7a59"],[1,"#ffd27a"]].forEach(s=>g.addColorStop(s[0],s[1]));
+  c.fillStyle=g;c.fillRect(0,0,w,w);
+  c.fillStyle="#fff9";for(let i=0;i<70;i++)c.fillRect(i*97%w,i*53%(w*.34),1.6,1.6);
+  const sx=w*.5,sy=w*.56;
+  g=c.createRadialGradient(sx,sy,0,sx,sy,w*.4);g.addColorStop(0,"#fff6c8");g.addColorStop(.25,"#ffd27acc");g.addColorStop(1,"#ff7a5900");
+  c.fillStyle=g;c.fillRect(0,0,w,w);
+  c.fillStyle="#fff3b0";c.beginPath();c.arc(sx,sy,w*.075,0,7);c.fill();
+  const m=(y,col,amp,seed)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,w);c.lineTo(0,y);
+    for(let x=0;x<=w;x+=12)c.lineTo(x,y-amp*(Math.sin(x*.012+seed)+Math.sin(x*.031+seed*2)*.5+1));c.lineTo(w,w);c.fill()};
+  m(w*.68,"#3b1f6b",58,1);m(w*.74,"#2a1552",48,3);m(w*.79,"#190c3a",34,5);
+  const wy=w*.8;g=c.createLinearGradient(0,wy,0,w);g.addColorStop(0,"#ff9a6a");g.addColorStop(1,"#1a0c3d");
+  c.fillStyle=g;c.fillRect(0,wy,w,w-wy);
+  for(let i=0;i<30;i++){c.fillStyle=`rgba(255,235,170,${.55-i*.017})`;const ww=w*.15*(1-i/42)+8;
+    c.fillRect(sx-ww/2+Math.sin(i*1.7)*9,wy+i*(w-wy)/30,ww,2.6)}
+}
+function noise(){
+  const d=nx.createImageData(128,128),a=d.data;
+  for(let i=0;i<a.length;i+=4){const v=Math.random()*255;a[i]=v*(.8+Math.random()*.4);a[i+1]=v*(.8+Math.random()*.4);a[i+2]=v;a[i+3]=255}
+  nx.putImageData(d,0,0);
+}
+scene(cx,W);
+
+const stepEls=[...document.querySelectorAll("#steps li")];
+const setStage=i=>stepEls.forEach((e,k)=>e.className=k<i?"ok":k===i?"on":"");
+const BASE="A calm neon sunset over a mountain lake, cinematic",PLUS=", golden hour, ultra detailed, soft volumetric light, 8k";
+let busy=false;
+
+async function type(el,txt,html){for(const ch of txt){html.push(ch);el.innerHTML=html.join("")+(html.close||"");await sleep(22)}}
+
+async function run(){
+  if(busy)return;busy=true;
+  const btn=$("#go");btn.disabled=true;btn.textContent="Generating…";
+  $("#acts").style.display=$("#vars").style.display="none";$("#b2").style.display="none";
+  $("#scan").classList.remove("on");
+  const seed=Math.floor(Math.random()*9e5+1e5);$("#seed").textContent="Seed "+seed;
+  cv.style.filter="blur(30px) saturate(.2)";cv.style.transform="scale(1.06)";nz.style.opacity=1;noise();
+  $("#bar").style.width="0%";$("#stepTxt").textContent="Step 0 / "+STEPS;$("#eta").textContent="~6s left";
+  $("#b1").textContent="Waiting…";$("#b1").style.display="";
+  const P=$("#prompt");P.innerHTML="";P.className="cur";
+
+  setStage(0);const h=[];await type(P,BASE,h);await sleep(250);
+  setStage(1);const h2=[...h,"<em>"];h2.close="</em>";await type(P,PLUS,h2);P.className="";await sleep(250);
+  setStage(2);$("#b1").textContent="Latent noise";
+  for(let i=0;i<8;i++){noise();await sleep(90)}
+
+  setStage(3);
+  for(let s=1;s<=STEPS;s++){
+    const t=s/STEPS;
+    cv.style.filter=`blur(${((1-t)**1.5*26).toFixed(1)}px) saturate(${(.25+.75*t).toFixed(2)})`;
+    cv.style.transform=`scale(${(1.06-.06*t).toFixed(3)})`;
+    nz.style.opacity=((1-t)**1.7).toFixed(2);noise();
+    $("#b1").textContent="Latent preview · "+Math.round(t*100)+"%";
+    $("#bar").style.width=(t*88)+"%";$("#stepTxt").textContent=`Step ${s} / ${STEPS}`;
+    $("#eta").textContent=`~${Math.max(0,Math.round((STEPS-s)*.18))}s left`;
+    await sleep(180);
+  }
+  nz.style.opacity=0;
+
+  setStage(4);$("#b1").textContent="Upscaling…";$("#scan").classList.add("on");
+  cv.style.transition="filter .9s,transform .9s";cv.style.filter="none";cv.style.transform="scale(1)";
+  await sleep(1000);cv.style.transition="";
+  $("#bar").style.width="100%";setStage(5);
+  $("#b1").style.display="none";$("#b2").style.display="block";
+  $("#stepTxt").textContent="Done";$("#eta").textContent="✓ Finished";
+  showVariants();$("#acts").style.display="flex";$("#vars").style.display="block";
+  btn.disabled=false;btn.textContent="Generate again";busy=false;
+}
+
+function showVariants(){
+  const g=$("#vg");g.innerHTML="";
+  [0,40,-50,95].forEach(r=>{const c=document.createElement("canvas");c.width=c.height=160;
+    const t=c.getContext("2d");t.scale(160/W,160/W);scene(t,W);c.style.filter=`hue-rotate(${r}deg)`;g.append(c)});
+}
+
+$("#go").onclick=run;$("#again").onclick=run;
+$("#dl").onclick=()=>{cv.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="generated.png";a.click()})};
+const tick=()=>{const d=new Date();$("#clock").textContent=d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")};tick();setInterval(tick,3e4);
+setTimeout(run,600);
+</script>
+</body>
+</html>

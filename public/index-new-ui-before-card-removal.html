@@ -1,0 +1,2639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#000000">
+  <title>NAIVORA — Think Beyond Limits</title>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#000; --panel:#0b0a16; --surface:#0d0c1c; --line:#2a2745;
+      --ink:#fff; --muted:#8f86d9; --accent:#9b2cff; --blue:#5b3cf0;
+      --soft:#17102b; --cyan:#22e4ff; --shadow:0 12px 40px #0008;
+    }
+    [data-theme="light"] {
+      color-scheme:light;
+      --bg:#f7faf9; --panel:#edf3f1; --surface:#fff; --line:#dce8e4;
+      --ink:#1b2b2a; --muted:#687d79; --accent:#087e69; --blue:#218eae;
+      --soft:#e2f2ec; --shadow:0 12px 40px #183b3010;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    html,body{height:100%;overflow:hidden} .app{height:100dvh;min-height:0;overflow:hidden} .main{height:100%;min-height:0;overflow:hidden} .work{min-height:0;overscroll-behavior:contain} .composer-area{flex-shrink:0}
+    button,textarea{font:inherit}
+    button{cursor:pointer}
+    .app{height:100dvh;min-height:0;display:flex;overflow:hidden;background:#000}
+    .sidebar{width:250px;flex:0 0 250px;background:transparent;border-right:1px solid var(--line);padding:19px 14px;display:flex;flex-direction:column}
+    .app.sidebar-collapsed .sidebar {
+      width: 0;
+      flex: 0 0 0;
+      padding-left: 0;
+      padding-right: 0;
+      border-right: 0;
+      overflow: hidden;
+    }
+    .sidebar {
+      transition: width .25s ease, flex-basis .25s ease, padding .25s ease;
+    }
+    .sidebar-toggle {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .sidebar-toggle:hover {
+      background: var(--soft);
+      color: var(--accent);
+    }
+    .brand{display:flex;align-items:center;gap:11px;padding:2px 8px 28px;font-size:20px;font-weight:850;letter-spacing:2px}
+    .logo{height:35px;width:35px;border-radius:11px;display:grid;place-items:center;color:#071713;background:linear-gradient(135deg,var(--accent),var(--blue));box-shadow:0 0 22px color-mix(in srgb,var(--accent) 35%,transparent);font-size:21px}
+    .nav{width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:11px;border-radius:9px;color:var(--muted);font-size:13px;margin:2px 0;border:1px solid transparent;background:transparent}
+    .nav:hover,.nav.active{background:var(--soft);color:var(--accent)}
+    .nav.active{border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+    .section-label{font-size:9px;letter-spacing:1.7px;color:var(--muted);padding:24px 10px 9px}
+    .history{padding:9px 10px;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:7px;cursor:pointer}
+    .history:hover{background:var(--line)}
+    .history-group-label{
+      padding:15px 10px 6px;
+      color:var(--muted);
+      font-size:10px;
+      font-weight:700;
+      letter-spacing:1px;
+      text-transform:uppercase;
+    }
+
+    /* NAIVORA professional conversation sidebar */
+    .sidebar {
+      width: 280px;
+      flex: 0 0 280px;
+      padding: 22px 15px 16px;
+      overflow: hidden;
+      gap: 3px;
+    }
+    .brand {
+      padding-bottom: 30px;
+      font-size: 21px;
+    }
+    .section-label {
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: 1.4px;
+      padding: 23px 10px 11px;
+    }
+    .history-search {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      width: 100%;
+      box-sizing: border-box;
+      margin: 0 0 10px;
+      padding: 6px 13px;
+      border: 0;
+      border-radius: 11px;
+      outline: none;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      transition: border-color .2s ease, box-shadow .2s ease, padding .2s ease;
+    }
+    .history-search::placeholder {
+      color: var(--muted);
+    }
+    .history-search:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent);
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-height: 80px;
+      max-height: min(48vh, 460px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 2px 4px 8px 0;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line) transparent;
+    }
+    .history {
+      display: block;
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      text-align: left;
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+    .history:hover {
+      background: var(--soft);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .history.active {
+      background: var(--soft);
+      color: var(--accent);
+      border-color: color-mix(in srgb,var(--accent) 35%,transparent);
+      font-weight: 650;
+    }
+
+    .profile{margin-top:auto;border-top:1px solid var(--line);padding:15px 4px 0;display:flex;align-items:center;gap:9px}
+    .avatar{height:34px;width:34px;border-radius:50%;display:grid;place-items:center;color:var(--accent);background:var(--soft);border:0;font-size:12px;font-weight:800}
+    .main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0;height:100%}
+    .topbar{height:62px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:color-mix(in srgb,var(--panel) 80%,transparent)}
+    .top-group{display:flex;align-items:center;gap:10px}
+    .model{background:var(--surface);border:0;border-radius:9px;padding:8px 12px;font-size:11px;color:var(--accent);font-weight:700}
+    .status{font-size:9px;letter-spacing:1px;color:var(--accent);display:flex;align-items:center;gap:6px}
+    .pulse{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 9px var(--accent)}
+    .top-button{font-size:11px;color:var(--muted);padding:8px;border:0;border-radius:8px;background:transparent}
+    .top-button:hover{background:var(--soft);color:var(--accent)}
+    .mobile-menu{display:none}
+    .work{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px 0;position:relative}
+    .scroll-down-button{display:none;position:absolute;bottom:16px;left:50%;transform:translateX(-50%);width:42px;height:42px;border-radius:50%;border:0;background:var(--surface);color:var(--ink);font-size:24px;line-height:1;box-shadow:0 3px 14px #0003;z-index:5;cursor:pointer}
+    .scroll-down-button.visible{display:grid;place-items:center}
+    .scroll-down-button:active{transform:translateX(-50%) scale(.92)}
+    .thread{width:100%;max-width:none;margin:0 auto}
+    .welcome{text-align:center;padding:55px 0 25px}
+    .core{height:76px;width:76px;margin:0 auto 20px;border-radius:24px;display:grid;place-items:center;font-size:38px;color:#071714;background:linear-gradient(140deg,var(--accent),var(--blue));box-shadow:0 0 25px color-mix(in srgb,var(--accent) 30%,transparent),0 0 75px color-mix(in srgb,var(--blue) 18%,transparent);position:relative}
+    .core:after{content:"";position:absolute;inset:-9px;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:29px}
+    h1{font-size:32px;letter-spacing:-1.3px;font-weight:760;margin:0 0 9px;background:linear-gradient(90deg,var(--ink),var(--accent),var(--blue));color:transparent;background-clip:text}
+    .subtitle{font-size:12px;color:var(--muted)}
+
+    .main,.topbar,.work{background:#000}
+    .topbar{border-bottom:1px solid #202020}
+    .thread{min-height:100%;display:flex;flex-direction:column}
+    .welcome{flex:1;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 12px}
+    .welcome .core{height:auto;width:auto;margin:0 0 12px;border:0;border-radius:0;background:linear-gradient(110deg,#b45cff,#5878ff);-webkit-background-clip:text;background-clip:text;color:transparent;box-shadow:none;font-size:76px;font-weight:850;line-height:1;letter-spacing:-7px}
+    .welcome .core:after{display:none}
+    .welcome h1{font-size:clamp(30px,7vw,48px);font-weight:800;letter-spacing:5px;margin:0 0 16px;background:linear-gradient(100deg,#b45cff,#5878ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .welcome-prompt{margin:0;color:#e8e8e8;font-size:clamp(16px,3vw,20px);font-weight:400}
+.topbar{position:relative;z-index:10;background:#000;border-bottom:1px solid #202020}
+.topbar .top-group{gap:12px}
+.topbar .top-button{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #292929;border-radius:12px;background:#101010;color:#eee;font-size:22px;cursor:pointer}
+.topbar .top-button:hover{background:#202020;border-color:#454545;color:#fff}
+.more-menu{position:absolute;right:14px;top:56px;min-width:170px;padding:8px;display:flex;flex-direction:column;gap:5px;background:#151515;border:1px solid #303030;border-radius:14px;box-shadow:0 12px 32px #000a}
+.more-menu[hidden]{display:none}
+.more-menu .top-button,.more-menu a{width:100%;height:42px;justify-content:flex-start;padding:0 12px;border:0;background:transparent;color:#eee;text-decoration:none;font-size:14px;border-radius:8px}
+.more-menu .top-button:hover,.more-menu a:hover{background:#252525}
+@media(max-width:720px){.topbar{padding:0 12px}.topbar .top-group{gap:8px}.topbar .top-button{width:42px;height:42px}}
+
+
+    .ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;max-width:630px;margin:31px auto}
+    .idea{background:linear-gradient(145deg,var(--surface),var(--panel));border:0;border-radius:13px;text-align:left;padding:15px;min-height:85px;color:var(--muted);font-size:11px;transition:.18s}
+    .idea:hover{border-color:var(--accent);box-shadow:0 0 20px color-mix(in srgb,var(--accent) 10%,transparent);transform:translateY(-2px)}
+    .idea strong{display:block;font-size:12px;color:var(--ink);margin-bottom:5px}
+    .idea .ico{color:var(--accent);margin-right:6px}
+    .message{display:flex;gap:12px;margin:27px 0;align-items:flex-start}
+    .message.user{justify-content:flex-end}
+    .work:has(.assistant-message){padding-left:0;padding-right:0}
+    .message.assistant-message {
+      display:block;
+      width:100%;
+      max-width:100%;
+      margin:27px 0;
+      padding:0;
+      border:0;
+      border-radius:0;
+      background:transparent;
+      box-shadow:none;
+    }
+    .assistant-message .answer {width:100vw;max-width:100vw;}
+    .assistant-message .answer {
+      display:block;
+      width:100%;
+      max-width:100%;
+      min-width:0;
+      padding:0;
+      margin:0;
+      border:0;
+      border-radius:0;
+      background:transparent;
+      box-shadow:none;
+    }
+
+    .user-bubble{max-width:78%;background:var(--soft);border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));padding:11px 16px;border-radius:16px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .bot-mark{width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:var(--soft);border:0;color:var(--accent);display:grid;place-items:center;font-size:16px}
+    .answer{flex:1;min-width:0;font-size:14px;line-height:1.8;color:var(--ink);overflow-wrap:anywhere}
+    .answer h2{font-size:19px;color:var(--ink);margin:2px 0 10px;line-height:1.35}
+    .answer h3{font-size:15px;color:var(--accent);margin:18px 0 6px}
+    .answer p{margin:8px 0}
+    .answer > * {
+      animation: naivora-answer-reveal 0.45s ease both;
+    }
+    .answer > *:nth-child(n+2) {
+      animation-delay: 0.12s;
+    }
+    @keyframes naivora-answer-reveal {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .answer ul,.answer ol{padding-left:22px;margin:9px 0}
+    .answer li{padding:3px 0}
+    .answer code{background:transparent;border:0;border-radius:5px;padding:2px 5px;font-size:12px}
+    .code-block{background:transparent;border:0;border-radius:12px;margin:14px 0;overflow:hidden;color:var(--ink)}
+    .code-head{padding:10px 13px;border-bottom:1px solid var(--line);color:var(--muted);font-size:11px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .code-head button{background:var(--soft);border:0;border-radius:7px;color:var(--ink);padding:6px 11px;font-size:11px;font-weight:600;cursor:pointer;transition:background .2s ease,transform .2s ease}
+    .code-head button:hover{background:var(--line);transform:translateY(-1px)}
+    .code-head button:active{transform:scale(.96)}
+    .code-block pre{padding:13px;margin:0;overflow:auto;font-size:12px;line-height:1.65}
+    .response-actions {
+      display:flex;
+      align-items:center;
+      justify-content:flex-start;
+      flex-wrap:wrap;
+      gap:5px;
+      width:fit-content;
+      max-width:100%;
+      margin-top:14px;
+      color:var(--muted);
+    }
+    .response-actions button {
+      display:grid;
+      place-items:center;
+      width:38px;
+      height:38px;
+      padding:0;
+      border:1px solid transparent;
+      border-radius:50%;
+      background:transparent;
+      color:inherit;
+      font-size:19px;
+      cursor:pointer;
+      transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease;
+    }
+    .response-actions button:hover,
+    .response-actions button.selected {
+      background:var(--soft);
+      border-color:var(--line);
+      color:var(--accent);
+    }
+    .response-actions button:active {
+      transform:scale(.90);
+    }
+    .response-actions button:disabled {
+      opacity:.35;
+      cursor:not-allowed;
+    }
+    .typing{color:var(--accent);font-size:12px}
+    .composer-area {
+      padding: 12px 20px 16px;
+      background: linear-gradient(transparent, var(--bg) 35%);
+    }
+    .composer {
+      width: 100%;
+      max-width: 760px;
+      margin: auto;
+      padding: 12px 14px 10px;
+      background: var(--surface);
+      border: 0;
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      transition: border-color .2s ease, box-shadow .2s ease, max-width .3s ease;
+    }
+    .composer:focus-within {
+      max-width: 900px;
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent), var(--shadow);
+    }
+    textarea{width:100%;resize:none;outline:none;border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;min-height:43px;max-height:140px;transition:min-height .2s ease}
+    .composer-area.compact .composer:not(:focus-within) textarea{min-height:24px}
+    .composer:focus-within textarea{min-height:43px}
+    textarea::placeholder{color:var(--muted)}
+    .composer-foot{display:flex;align-items:center;justify-content:space-between}
+    .tool{font-size:11px;color:var(--muted);padding:7px 9px;border:0;border-radius:8px;background:transparent}
+    .camera-button {
+      width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 12px;
+      background: var(--soft);
+      color: var(--ink);
+      cursor: pointer;
+      vertical-align: middle;
+      transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    .camera-button:hover {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .camera-button:active {
+      transform: scale(.94);
+    }
+    .voice-button {
+      width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 12px;
+      background: var(--soft);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+    .voice-button:hover {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .voice-button.listening {
+      color: white;
+      background: #d94b58;
+      border-color: #d94b58;
+      animation: voice-pulse 1.2s ease-in-out infinite;
+    }
+    @keyframes voice-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 #d94b5866; }
+      50% { box-shadow: 0 0 0 8px #d94b5800; }
+    }
+    .tool:hover{background:var(--soft);color:var(--accent)}
+    .send{height:36px;width:36px;border:0;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--blue));color:#071613;font-size:19px;font-weight:800;box-shadow:0 0 16px color-mix(in srgb,var(--accent) 25%,transparent)}
+    .fine{text-align:center;color:var(--muted);font-size:9px;margin-top:9px}
+    .toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);background:var(--surface);border:0;color:var(--ink);padding:10px 15px;border-radius:10px;box-shadow:var(--shadow);font-size:12px;display:none;z-index:20}
+    @media(max-width:720px){
+      .sidebar{display:none;position:fixed;z-index:10;inset:0 auto 0 0;width:min(300px,88vw);flex:0 0 min(300px,88vw);box-shadow:10px 0 30px #0008}
+      .sidebar.open{
+        display:flex;
+        height:100dvh;
+        overflow-y:auto;
+        overflow-x:hidden;
+        overscroll-behavior:contain;
+      }
+      .mobile-menu{display:inline-block}
+      .topbar{padding:0 11px}
+      .work{padding:12px 12px}
+      .thread{width:100%;max-width:none}
+      .message{gap:0;margin:20px 0}
+      .message:not(.user) .bot-mark{display:none}
+      .message:not(.user) .answer{width:100%;max-width:none}
+      .answer{font-size:16px !important;line-height:1.85 !important}
+      .answer table{min-width:100%;width:max-content;max-width:100%;font-size:14px}
+      .answer th,.answer td{padding:12px;white-space:normal}
+      .user-bubble{font-size:15px;line-height:1.7}
+      .welcome{padding:20px 0 12px}
+      h1{font-size:26px}
+      .ideas{grid-template-columns:1fr;margin:24px auto}
+      .composer-area{padding:8px 10px 12px}
+      .user-bubble{max-width:90%}
+      .answer{font-size:13px}
+      .status{display:none}
+    }
+  
+    /* NAIVORA professional response design */
+    .answer {
+      font-size:17px !important;
+      line-height:1.85 !important;
+      overflow-wrap:anywhere;
+    }
+    .answer h1 {
+      font-size:26px;
+      line-height:1.3;
+      margin:24px 0 14px;
+      color:var(--ink);
+    }
+    .answer h2 {
+      font-size:21px;
+      line-height:1.4;
+      margin:30px 0 14px;
+      color:var(--ink);
+    }
+    .answer h3 {
+      font-size:17px;
+      line-height:1.5;
+      margin:24px 0 10px;
+      color:var(--accent);
+    }
+    .answer p {
+      margin:0 0 18px;
+      line-height:1.85;
+    }
+    .answer ul,.answer ol {
+      padding-left:26px;
+      margin:12px 0 22px;
+    }
+    .answer li {
+      padding:5px 0;
+      line-height:1.8;
+    }
+    .answer table {
+      display:block;
+      width:100%;
+      overflow-x:auto;
+      border-collapse:collapse;
+      margin:20px 0;
+      font-size:14px;
+    }
+    .answer th,.answer td {
+      border:0;
+      padding:11px;
+      text-align:left;
+    }
+    .answer th {
+      background:var(--surface);
+      color:var(--accent);
+    }
+    .answer blockquote {
+      border-left:3px solid var(--accent);
+      margin:18px 0;
+      padding:10px 16px;
+      background:transparent;
+      color:var(--muted);
+    }
+    .answer pre {
+      overflow-x:auto;
+      padding:16px;
+      border-radius:10px;
+      background:#071014;
+      line-height:1.7;
+    }
+    .answer hr {
+      border:0;
+      border-top:1px solid var(--line);
+      margin:25px 0;
+    }
+    .answer strong {
+      color:var(--ink);
+      font-weight:750;
+    }
+    .answer a {
+      color:var(--accent);
+      text-decoration:none;
+    }
+
+/* NAIVORA IMAGE GENERATION PROGRESS */
+.image-placeholder {
+  width: 100%;
+  max-width: 100%;
+  height: clamp(220px, 48vh, 560px);
+  min-height: 220px;
+  margin: 10px 0 18px;
+  overflow: hidden;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(34,197,94,.16), transparent 68%),
+    linear-gradient(145deg, rgba(5,46,22,.78), rgba(3,18,12,.92));
+  border: 1px solid rgba(34,197,94,.42);
+  box-shadow: inset 0 0 45px rgba(34,197,94,.10), 0 0 24px rgba(34,197,94,.10);
+  position: relative;
+  isolation: isolate;
+}
+
+.image-placeholder::before {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(34,197,94,.03) 42%,
+    rgba(34,197,94,.22) 48%,
+    rgba(74,222,128,.58) 50%,
+    rgba(34,197,94,.22) 52%,
+    rgba(34,197,94,.03) 58%,
+    transparent 65%
+  );
+  background-size: 200% 200%;
+  animation: naivora-green-shimmer 2.4s linear infinite;
+}
+
+.image-placeholder::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px solid rgba(74,222,128,.12);
+  border-radius: inherit;
+  box-shadow: inset 0 0 35px rgba(34,197,94,.12);
+  animation: naivora-green-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes naivora-green-shimmer {
+  0% { transform: translateX(-38%); }
+  100% { transform: translateX(38%); }
+}
+
+@keyframes naivora-green-pulse {
+  0%, 100% { box-shadow: inset 0 0 20px rgba(34,197,94,.08); }
+  50% { box-shadow: inset 0 0 55px rgba(34,197,94,.24); }
+}
+
+.image-generation-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.image-generation-row .image-placeholder {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.image-progress {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 12px 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.progress-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.progress-spinner {
+  width: 25px;
+  height: 25px;
+  border: 3px solid var(--line);
+  border-top-color: #22c55e;
+  border-radius: 50%;
+  animation: naivora-spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+.progress-title {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.progress-status {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.progress-statement {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 6px 0 14px;
+  max-width: 100%;
+}
+
+.image-progress.error {
+  border-color: #d95b5b;
+}
+
+.image-progress.error .progress-status {
+  color: #ff7777;
+}
+
+@keyframes naivora-spin {
+  to { transform: rotate(360deg); }
+}
+
+
+    .section-view {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      padding: 32px clamp(16px, 5vw, 64px);
+      color: var(--ink);
+    }
+    .section-view[hidden] {
+      display: none;
+    }
+    .section-view h1 {
+      font-size: clamp(25px, 4vw, 36px);
+      margin: 0 0 10px;
+    }
+    .section-view .section-description {
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 680px;
+      margin-bottom: 28px;
+    }
+    .section-view .section-card {
+      background: var(--surface);
+      border: 0;
+      border-radius: 16px;
+      padding: 20px;
+      min-width: 0;
+    }
+    .section-view .section-card h3 {
+      margin: 0 0 8px;
+    }
+    .section-view .section-card p {
+      color: var(--muted);
+      line-height: 1.6;
+      margin: 0;
+    }
+    .section-view .section-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: 14px;
+    }
+    .section-view .section-action {
+      margin-top: 16px;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      background: var(--soft);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .section-view #videoPrompt {
+      display: block;
+      width: 100%;
+      min-height: 130px;
+      max-height: 260px;
+      resize: vertical;
+      padding: 12px;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .section-view #videoPrompt:focus {
+      border-color: var(--accent);
+    }
+    .section-view .section-action:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .main.section-mode .thread,
+    .main.section-mode .scroll-down-button,
+    .main.section-mode .composer-area {
+      display: none;
+    }
+    .main.section-mode .work {
+      min-height: 0;
+    }
+    @media(max-width:720px) {
+      .section-view {
+        padding: 24px 16px;
+      }
+    }
+
+  
+    /* NAIVORA — unified premium answer presentation */
+    .message:not(.user) {
+      width: 100%;
+      align-items: flex-start;
+      gap: 14px;
+      margin: 30px 0 38px;
+    }
+    .message:not(.user) .answer {
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+      font-size: var(--naivora-answer-size, 16px);
+      line-height: 1.85;
+      letter-spacing: .01em;
+      overflow-wrap: anywhere;
+      color: var(--ink);
+    }
+    .answer > * {
+      animation: none;
+    }
+    .answer h1 {
+      font-size: 27px;
+      line-height: 1.3;
+      font-weight: 750;
+      margin: 28px 0 16px;
+      letter-spacing: -.5px;
+    }
+    .answer h2 {
+      font-size: 22px;
+      line-height: 1.4;
+      font-weight: 720;
+      margin: 34px 0 15px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    .answer h3 {
+      font-size: 18px;
+      line-height: 1.5;
+      font-weight: 700;
+      margin: 25px 0 10px;
+      color: var(--accent);
+    }
+    .answer h4 {
+      font-size: 16px;
+      margin: 20px 0 9px;
+    }
+    .answer p {
+      margin: 0 0 17px;
+      line-height: 1.85;
+    }
+    .answer ul, .answer ol {
+      padding-left: 27px;
+      margin: 12px 0 23px;
+    }
+    .answer li {
+      padding: 4px 0 5px 3px;
+      line-height: 1.8;
+    }
+    .answer li::marker {
+      color: var(--accent);
+    }
+    .answer strong {
+      font-weight: 750;
+      color: var(--ink);
+    }
+    .answer blockquote {
+      margin: 22px 0;
+      padding: 15px 19px;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      background: transparent;
+      color: var(--muted);
+    }
+    .answer code {
+      overflow-wrap: anywhere;
+      font-size: .88em;
+      color: var(--accent);
+      background: transparent;
+      border: 0;
+      border-radius: 5px;
+      padding: 2px 5px;
+    }
+    .answer pre {
+      max-width: 100%;
+      overflow-x: auto;
+      white-space: pre;
+      padding: 17px;
+      margin: 18px 0 23px;
+      border: 0;
+      border-radius: 12px;
+      background: #071014;
+      line-height: 1.7;
+      -webkit-overflow-scrolling: touch;
+    }
+    .answer pre code {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-size: 13px;
+      overflow-wrap: normal;
+    }
+    .answer table {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      border-collapse: collapse;
+      margin: 22px 0;
+      font-size: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .answer th, .answer td {
+      border: 0;
+      padding: 12px 14px;
+      text-align: left;
+      min-width: 100px;
+    }
+    .answer th {
+      background: var(--surface);
+      color: var(--accent);
+    }
+    .answer a {
+      color: var(--blue);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .answer hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 28px 0;
+    }
+    .answer img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+      margin: 18px 0;
+    }
+    @media(max-width:720px) {
+      .message:not(.user) {
+        gap: 0;
+        margin: 24px 0 32px;
+      }
+      .message:not(.user) .answer {
+        max-width: 100%;
+        font-size: 16px;
+        line-height: 1.85;
+      }
+      .answer h1 { font-size: 24px; }
+      .answer h2 { font-size: 20px; margin-top: 28px; }
+      .answer h3 { font-size: 17px; }
+      .answer pre { padding: 13px; }
+    }
+
+  
+    .progress-status {
+      transition: opacity .22s ease, transform .22s ease;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .progress-status.status-changing {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+
+
+    .generated-image {
+      animation: naivora-image-reveal .7s ease both;
+    }
+    @keyframes naivora-image-reveal {
+      from { opacity: 0; transform: scale(.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+\n
+
+    /* NAIVORA reference-inspired welcome and composer */
+    .main,.topbar,.work,.composer-area { background:#000; }
+    .topbar { border-bottom:1px solid #202020; }
+    .thread { width:100%; max-width:none; min-height:100%; display:flex; flex-direction:column; }
+    .welcome {
+      flex:1; min-height:100%; display:flex; flex-direction:column;
+      align-items:center; justify-content:center; text-align:center;
+      padding:24px 12px 60px;
+    }
+    .welcome .core {
+      width:82px; height:82px; margin:0 0 22px;
+      display:grid; place-items:center; border:1px solid #7048ad;
+      border-radius:25px; background:linear-gradient(135deg,#bd63ff,#625bff 60%,#36c9ed);
+      color:white; font-size:48px; font-weight:850;
+      box-shadow:0 0 35px #8c48e744;
+    }
+    .welcome .core:after { display:none; }
+    .welcome h1 {
+      margin:0 0 18px; font-size:clamp(42px,12vw,66px);
+      font-weight:850; letter-spacing:5px;
+      background:linear-gradient(100deg,#c16aff,#7771ff,#45c9f0);
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    .welcome-prompt {
+      margin:0; color:#eee; font-size:clamp(19px,5vw,27px);
+      font-weight:450;
+    }
+    .composer-area { flex-shrink:0; padding:10px 12px 12px; }
+    .composer {
+      display:grid; grid-template-columns:auto minmax(0,1fr) auto;
+      align-items:center; gap:8px; width:100%; max-width:900px;
+      margin:auto; padding:7px 9px; border:1px solid #49336d;
+      border-radius:19px; background:#100d18; box-shadow:none;
+    }
+    .composer:focus-within {
+      max-width:900px; border-color:#9562df;
+      box-shadow:0 0 0 2px #8050c922;
+    }
+    .composer > textarea {
+      grid-column:2; grid-row:1; width:100%; min-width:0;
+      min-height:38px; max-height:120px; padding:9px 2px;
+      color:#f5f0ff; font-size:14px;
+    }
+    .composer-foot { display:contents; }
+    .composer-foot > div:first-child {
+      grid-column:1; grid-row:1; display:flex;
+      align-items:center; gap:3px;
+    }
+    .composer-foot > div:last-child {
+      grid-column:3; grid-row:1; display:flex;
+      align-items:center; gap:5px;
+    }
+    .camera-button,.voice-button {
+      width:34px; height:34px; flex-shrink:0;
+      border:0; border-radius:11px; background:#211832; color:#eee;
+    }
+    .tool { padding:6px 5px; color:#c8b7e8; font-size:10px; white-space:nowrap; }
+    .tool:hover { background:#302044; color:white; }
+    .send {
+      width:38px; height:38px; flex-shrink:0; border:0;
+      border-radius:13px; background:linear-gradient(135deg,#a65af0,#7048df);
+      color:white; font-size:21px; box-shadow:none;
+    }
+    .fine { color:#777; font-size:9px; margin-top:8px; }
+    @media(max-width:420px) {
+      .composer-area { padding:8px 8px 10px; }
+      .composer { gap:4px; padding:6px; }
+      .composer-foot > div:first-child,.composer-foot > div:last-child { gap:2px; }
+      .camera-button,.voice-button { width:30px; height:32px; }
+      .tool { padding:5px 3px; font-size:9px; }
+      .send { width:34px; height:34px; }
+      .welcome { padding-bottom:45px; }
+    }
+
+
+/* NAIVORA: remove assistant response container */
+.main .work .thread .message.assistant-message,
+.main .work .thread .message.assistant-message .answer {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand" style="justify-content:space-between">
+      <span style="display:flex;align-items:center;gap:11px"><span class="logo">✳</span>NAIVORA</span>
+      <button class="sidebar-toggle" id="hideSidebarButton" type="button" aria-label="Hide sidebar" title="Hide sidebar">‹</button>
+    </div>
+    <button class="nav active" data-action="new">＋ <span>New session</span></button>
+    <button class="nav" data-action="discover">⌕ <span>Discover</span></button>
+    <button class="nav" data-action="library">▤ <span>Knowledge library</span></button>
+    <button class="nav" data-action="projects">▦ <span>Projects</span></button>
+    <button class="nav" data-action="video">🎬 <span>Video Studio</span></button>
+
+
+<div class="section-label">RECENT ACTIVITY</div>
+<input type="search" id="historySearch" class="history-search" placeholder="Search conversations..." aria-label="Search conversations">
+<div class="history-list" id="historyList">
+  <div class="history">Your conversations will appear here.</div>
+</div>
+
+
+    <div class="section-label">YOUR SPACE</div>
+    <button class="nav" data-action="settings">⚙ <span>Preferences</span></button>
+    <button class="nav" data-action="help">◇ <span>Support centre</span></button>
+    <div class="profile">
+      <div class="avatar">N</div>
+      <div style="flex:1"><b style="font-size:11px">NAIVORA user</b><div style="font-size:10px;color:var(--muted)">Free plan</div></div>
+      <span style="color:var(--muted)">•••</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="top-group">
+        <button class="top-button" id="menuButton" type="button" aria-label="Toggle sidebar" title="Menu">☰</button>
+        <button class="sidebar-toggle" id="showSidebarButton" type="button" aria-label="Show sidebar" title="Show sidebar" style="display:none">›</button>
+      </div>
+      <div class="top-group">
+        <button class="top-button" id="searchButton" type="button" aria-label="Search conversations" title="Search">⌕</button>
+        <button class="top-button" id="newChatButton" type="button" aria-label="New chat" title="New chat">＋</button>
+        <button class="top-button" id="moreButton" type="button" aria-label="More options" title="More options">•••</button>
+      </div>
+      <div class="more-menu" id="moreMenu" hidden>
+        <button class="top-button" id="themeButton" type="button">◐ Switch theme</button>
+        <a href="/account.html">♙ Account</a>
+      </div>
+    </header>
+
+    <section class="work" id="workArea">
+      <div class="thread" id="thread">
+        <div class="welcome" id="welcome">
+          <div class="core" aria-hidden="true">N</div>
+          <h1>NAIVORA</h1>
+          <p class="welcome-prompt">How can I help you today?</p>
+        </div>
+      </div>
+      <section id="sectionView" class="section-view" hidden></section>
+      <button id="scrollDownButton" class="scroll-down-button" aria-label="Scroll to latest message" title="Scroll to latest message">
+        ↓
+      </button>
+    </section>
+
+    <div class="composer-area">
+      <form class="composer" id="composer">
+        <textarea id="messageInput" rows="1" placeholder="Send a message to NAIVORA..." aria-label="Message NAIVORA"></textarea>
+        <div class="composer-foot">
+          <div>
+            <button class="camera-button" type="button" id="cameraButton" aria-label="Take a picture" title="Take a picture">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/>
+                <circle cx="12" cy="13" r="3.5"/>
+              </svg>
+            </button>
+            <button class="tool" type="button" id="attachButton">＋ Attach</button>
+            <button class="tool" type="button" id="toolsButton">☷ Tools</button>
+          </div>
+          <div>
+            <button class="voice-button" type="button" id="voiceButton" aria-label="Start voice input" title="Speak to NAIVORA">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="9" y="2" width="6" height="12" rx="3"/>
+    <path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/>
+  </svg>
+</button>
+            <button class="send" type="submit" aria-label="Send message">↑</button>
+          </div>
+        </div>
+      </form>
+      <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+      <input id="fileInput" type="file" accept=".pdf,.txt,image/jpeg,image/png,image/webp" hidden>
+
+      <div class="fine">NAIVORA may make mistakes. Verify important information.</div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const app = document.getElementById('app');
+  const sidebar = document.getElementById('sidebar');
+  const thread = document.getElementById('thread');
+  const sectionView = document.getElementById('sectionView');
+  const input = document.getElementById('messageInput');
+  const workArea = document.getElementById('workArea');
+  const toast = document.getElementById('toast');
+  let toastTimer;
+
+  function notify(message) {
+    toast.textContent = message;
+    toast.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.style.display = 'none', 2400);
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    })[char]);
+  }
+
+  const scrollDownButton = document.getElementById('scrollDownButton');
+
+  function scrollToBottom() {
+    workArea.scrollTop = workArea.scrollHeight;
+    scrollDownButton.classList.remove('visible');
+  }
+
+  workArea.addEventListener('scroll', () => {
+    const distanceFromBottom =
+      workArea.scrollHeight - workArea.scrollTop - workArea.clientHeight;
+
+    if (distanceFromBottom > 120) {
+      scrollDownButton.classList.add('visible');
+    } else {
+      scrollDownButton.classList.remove('visible');
+    }
+  });
+
+  workArea.addEventListener('click', event => {
+    if (!event.target.closest('#scrollDownButton')) {
+      scrollDownButton.classList.remove('visible');
+    }
+  });
+
+  scrollDownButton.addEventListener('click', event => {
+    event.stopPropagation();
+    workArea.scrollTo({
+      top: workArea.scrollHeight,
+      behavior: 'smooth'
+    });
+    scrollDownButton.classList.remove('visible');
+  });
+
+  function addUserMessage(text) {
+    const row = document.createElement('div');
+    row.className = 'message user';
+    const bubble = document.createElement('div');
+    bubble.className = 'user-bubble';
+    bubble.textContent = text;
+    row.appendChild(bubble);
+    thread.appendChild(row);
+  }
+
+
+function addAssistantMessage(content, options = {}) {
+  const row = document.createElement('div');
+  row.className = 'message';
+
+  const answer = document.createElement('div');
+  answer.className = 'answer';
+
+  if (window.marked && window.DOMPurify) {
+    answer.innerHTML = DOMPurify.sanitize(marked.parse(content, {
+      highlight: function(code, language) {
+        if (window.hljs && language && hljs.getLanguage(language)) {
+          return hljs.highlight(code, { language }).value;
+        }
+        if (window.hljs) {
+          return hljs.highlightAuto(code).value;
+        }
+        return code;
+      }
+    }));
+
+    answer.querySelectorAll('pre code').forEach(block => {
+      if (window.hljs) hljs.highlightElement(block);
+
+      const pre = block.parentElement;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-block';
+
+      const header = document.createElement('div');
+      header.className = 'code-head';
+
+      const language = document.createElement('span');
+      const languageClass = [...block.classList].find(name => name.startsWith('language-'));
+      language.textContent = languageClass
+        ? languageClass.replace('language-', '').toUpperCase()
+        : 'CODE';
+
+      const copyButton = document.createElement('button');
+      copyButton.type = 'button';
+      copyButton.textContent = 'Copy code';
+
+      copyButton.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(block.textContent);
+          copyButton.textContent = 'Copied!';
+          setTimeout(() => copyButton.textContent = 'Copy code', 1800);
+        } catch {
+          notify('Unable to copy code on this browser.');
+        }
+      });
+
+      header.append(language, copyButton);
+      pre.parentNode.insertBefore(wrapper, pre);
+      wrapper.append(header, pre);
+    });
+  } else {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = content;
+    answer.appendChild(paragraph);
+  }
+
+
+  const actions = document.createElement('div');
+  actions.className = 'response-actions';
+
+  const iconShapes = {
+    like: '<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 3a3 3 0 0 1 3 2.88Z"/>',
+    dislike: '<g transform="rotate(180 12 12)"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 3a3 3 0 0 1 3 2.88Z"/></g>',
+    copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+    check: '<path d="m5 12 4 4L19 6"/>',
+    volume: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
+    stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/>',
+    repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>'
+  };
+
+  function setActionIcon(button, name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '19');
+    svg.setAttribute('height', '19');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.7');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = iconShapes[name];
+    button.replaceChildren(svg);
+  }
+
+  function makeAction(icon, label, action) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'response-action';
+    setActionIcon(button, icon);
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.addEventListener('click', action);
+    actions.appendChild(button);
+    return button;
+  }
+
+  const like = makeAction('like', 'Like', () => {
+    like.classList.toggle('selected');
+    dislike.classList.remove('selected');
+  });
+
+  const dislike = makeAction('dislike', 'Dislike', () => {
+    dislike.classList.toggle('selected');
+    like.classList.remove('selected');
+  });
+
+  async function copyAnswer() {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(content);
+      } else {
+        const temporary = document.createElement('textarea');
+        temporary.value = content;
+        temporary.style.position = 'fixed';
+        temporary.style.opacity = '0';
+        document.body.appendChild(temporary);
+        temporary.select();
+        const copied = document.execCommand('copy');
+        temporary.remove();
+        if (!copied) throw new Error('Copy failed');
+      }
+      return true;
+    } catch {
+      notify('Unable to copy. Please try again.');
+      return false;
+    }
+  }
+
+  makeAction('copy', 'Copy', async event => {
+    const button = event.currentTarget;
+    if (await copyAnswer()) {
+      setActionIcon(button, 'check');
+      notify('Answer copied.');
+      setTimeout(() => setActionIcon(button, 'copy'), 1800);
+    }
+  });
+
+  const readAloudButton = makeAction('volume', 'Read aloud', event => {
+    const button = event.currentTarget;
+
+    if (localStorage.getItem('naivora_voice_replies') !== 'true') {
+      notify('Enable read-aloud responses in Preferences first.');
+      return;
+    }
+
+    if (!('speechSynthesis' in window)) {
+      notify('Read aloud is not supported by this browser.');
+      return;
+    }
+
+    if (speechSynthesis.speaking) {
+      speechSynthesis.cancel();
+      setActionIcon(button, 'volume');
+      return;
+    }
+
+    const spokenText = answer.innerText || content;
+    const utterance = new SpeechSynthesisUtterance(spokenText);
+
+    const preferredLanguage = localStorage.getItem('naivora_language') || 'English';
+    const languageCodes = {
+      English: 'en',
+      French: 'fr',
+      Spanish: 'es',
+      Swahili: 'sw',
+      Arabic: 'ar'
+    };
+    const languageCode = languageCodes[preferredLanguage] || 'en';
+
+    const availableVoices = speechSynthesis.getVoices();
+    const matchingVoices = availableVoices.filter(voice =>
+      voice.lang.toLowerCase().startsWith(languageCode)
+    );
+
+    const qualityVoice = matchingVoices.sort((a, b) => {
+      const score = voice => {
+        let points = 0;
+        if (/natural|neural|premium|enhanced/i.test(voice.name)) points += 5;
+        if (/google|microsoft/i.test(voice.name)) points += 3;
+        if (voice.default) points += 1;
+        return points;
+      };
+      return score(b) - score(a);
+    })[0];
+
+    if (qualityVoice) {
+      utterance.voice = qualityVoice;
+      utterance.lang = qualityVoice.lang;
+    } else {
+      utterance.lang = languageCode;
+    }
+
+    utterance.rate = 0.96;
+    utterance.pitch = 0.95;
+    utterance.volume = 1;
+
+    utterance.onend = () => setActionIcon(button, 'volume');
+    utterance.onerror = () => setActionIcon(button, 'volume');
+
+    setActionIcon(button, 'stop');
+    speechSynthesis.cancel();
+    speechSynthesis.speak(utterance);
+  });
+
+  makeAction('share', 'Share', async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'NAIVORA answer', text: content });
+      } else {
+        await navigator.clipboard.writeText(content);
+        notify('Answer copied. You can now share it.');
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') notify('Sharing is unavailable.');
+    }
+  });
+
+  const regenerate = makeAction('repeat', 'Repeat question', () => {
+    if (options.prompt) sendMessage(options.prompt);
+    else notify('Ask this question again to regenerate its answer.');
+  });
+
+  if (!options.prompt) {
+    regenerate.disabled = true;
+    regenerate.title = 'Available after a new response';
+  }
+
+  answer.appendChild(actions);
+
+
+  row.classList.add('assistant-message');
+  row.appendChild(answer);
+  thread.appendChild(row);
+
+  if (options.prompt && localStorage.getItem('naivora_voice_replies') === 'true') {
+    readAloudButton.click();
+  }
+
+  document.querySelector(".composer-area")?.classList.add("compact");
+}
+
+async function loadConversationHistory() {
+  const historyList = document.getElementById('historyList');
+  if (!historyList) return;
+
+  try {
+    const response = await fetch('/history', {
+      headers: {
+        'Authorization': `Bearer ${novaiaToken}`
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error('Could not load conversations.');
+    }
+
+    const data = await response.json();
+    historyList.innerHTML = '';
+
+    if (!data.conversations.length) {
+      historyList.textContent = 'No conversations yet.';
+      return;
+    }
+
+    const groupNames = [
+      'Today',
+      'Yesterday',
+      'Previous 7 Days',
+      'Previous 30 Days',
+      'Older'
+    ];
+
+    const groups = Object.fromEntries(
+      groupNames.map(name => [name, []])
+    );
+
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    data.conversations.forEach(chat => {
+      const timestamp = String(chat.created_at || '').replace(' ', 'T');
+      const createdAt = new Date(
+        timestamp.endsWith('Z') ? timestamp : timestamp + 'Z'
+      );
+
+      let group = 'Older';
+
+      if (!Number.isNaN(createdAt.getTime())) {
+        const chatDay = new Date(
+          createdAt.getFullYear(),
+          createdAt.getMonth(),
+          createdAt.getDate()
+        );
+
+        const diffDays = Math.round(
+          (today - chatDay) / 86400000
+        );
+
+        if (diffDays === 0) group = 'Today';
+        else if (diffDays === 1) group = 'Yesterday';
+        else if (diffDays >= 2 && diffDays <= 7) group = 'Previous 7 Days';
+        else if (diffDays >= 8 && diffDays <= 30) group = 'Previous 30 Days';
+      }
+
+      groups[group].push(chat);
+    });
+
+    groupNames.forEach(groupName => {
+      const chats = groups[groupName];
+      if (!chats.length) return;
+
+      const heading = document.createElement('div');
+      heading.className = 'history-group-label';
+      heading.textContent = groupName;
+      historyList.appendChild(heading);
+
+      chats.forEach(chat => {
+        const item = document.createElement('button');
+        item.className = 'history';
+        item.dataset.conversationId = String(chat.id);
+        item.classList.toggle(
+          'active',
+          String(chat.id) === String(activeConversationId)
+        );
+        item.type = 'button';
+        item.textContent = chat.title || 'New Chat';
+
+        item.addEventListener('click', () => {
+          openConversation(chat.id);
+        });
+
+        historyList.appendChild(item);
+      });
+    });
+
+    const searchInput = document.getElementById('historySearch');
+
+    if (searchInput) {
+      const applyHistorySearch = () => {
+        const term = searchInput.value.trim().toLowerCase();
+        const items = [...historyList.querySelectorAll('button.history')];
+
+        items.forEach(item => {
+          item.hidden = !item.textContent.toLowerCase().includes(term);
+        });
+
+        historyList.querySelectorAll('.history-group-label').forEach(heading => {
+          let next = heading.nextElementSibling;
+          let hasVisibleItem = false;
+
+          while (next && !next.classList.contains('history-group-label')) {
+            if (next.matches('button.history') && !next.hidden) {
+              hasVisibleItem = true;
+            }
+            next = next.nextElementSibling;
+          }
+
+          heading.hidden = !hasVisibleItem;
+        });
+
+        let emptyMessage = historyList.querySelector('.history-search-empty');
+
+        if (!items.some(item => !item.hidden)) {
+          if (!emptyMessage) {
+            emptyMessage = document.createElement('div');
+            emptyMessage.className = 'history-search-empty';
+            emptyMessage.textContent = 'No matching conversations.';
+            emptyMessage.style.cssText =
+              'padding:12px;color:var(--muted);font-size:12px;';
+            historyList.appendChild(emptyMessage);
+          }
+        } else {
+          emptyMessage?.remove();
+        }
+      };
+
+      searchInput.oninput = applyHistorySearch;
+      applyHistorySearch();
+    }
+
+  } catch (error) {
+    historyList.textContent = 'Unable to load conversations.';
+  }
+}
+
+
+async function openConversation(id) {
+  try {
+    const response = await fetch(`/history/${id}/messages`, {
+      headers: {
+        'Authorization': `Bearer ${novaiaToken}`
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Could not open conversation.');
+    }
+
+    activeConversationId = id;
+    document.querySelectorAll('#historyList .history').forEach(item => {
+      item.classList.toggle('active', item.dataset.conversationId === String(id));
+    });
+
+    document.getElementById('welcome')?.remove();
+    thread.innerHTML = '';
+
+    data.messages.forEach(message => {
+      if (message.role === 'user') {
+        addUserMessage(message.content);
+      } else if (message.role === 'assistant') {
+        addAssistantMessage(message.content);
+      }
+    });
+
+    scrollToBottom();
+
+    document.getElementById('sidebar')?.classList.remove('open');
+
+  } catch (error) {
+    notify(error.message || 'Could not open conversation.');
+  }
+}
+
+
+let activeConversationId = null;
+const novaiaToken = localStorage.getItem('novaia_token');
+
+if (!novaiaToken) {
+  window.location.href = '/account.html';
+}
+
+loadConversationHistory();
+
+async function sendMessage(text) {
+  const message = (text ?? input.value).trim();
+  if (!message) return;
+
+  document.getElementById('welcome')?.remove();
+  addUserMessage(message);
+  input.value = '';
+
+  const loading = document.createElement('div');
+  loading.className = 'message';
+  loading.innerHTML =
+    '<div class="bot-mark">✳</div><div class="typing">NAIVORA is thinking…</div>';
+
+  thread.appendChild(loading);
+  scrollToBottom();
+
+  let imageProgressTimer = null;
+  let imageProgressPanel = null;
+
+  try {
+    const imageRequest =
+      /\b(?:generate|create|draw|make|design|produce|illustrate)\b[\s\S]{0,100}\b(?:image|picture|photo|illustration|artwork|wallpaper|portrait|logo|icon|thumbnail)\b|\b(?:image|picture|photo|illustration|artwork|wallpaper|portrait|logo|icon|thumbnail)\b[\s\S]{0,100}\b(?:generate|create|draw|make|design|produce)\b/i.test(message);
+
+
+    if (imageRequest) {
+      loading.remove();
+
+      const progressRow = document.createElement('div');
+      progressRow.className = 'message image-generation-row';
+
+      const progressPanel = document.createElement('div');
+      progressPanel.className = 'image-progress';
+      imageProgressPanel = progressPanel;
+
+      progressPanel.innerHTML = `
+        <div class="image-placeholder" aria-label="Image generation in progress"></div>
+      `;
+
+      const progressStatus = document.createElement('div');
+      progressStatus.className = 'progress-status';
+      progressStatus.textContent = 'Preparing your image...';
+
+      const progressStatement = document.createElement('div');
+      progressStatement.className = 'progress-statement';
+      progressStatement.textContent = 'NAIVORA is bringing your idea to life. Image creation may take a little while.';
+
+      progressRow.append(progressStatus, progressStatement, progressPanel);
+      thread.appendChild(progressRow);
+      scrollToBottom();
+
+      progressStatus.textContent = 'Enhancing your image prompt...';
+
+      let generationPrompt = message;
+
+      try {
+        const enhancementResponse = await fetch('/enhance-prompt', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${novaiaToken}`
+          },
+          body: JSON.stringify({
+            prompt: message,
+            type: 'image'
+          })
+        });
+
+        const enhancement = await enhancementResponse.json();
+
+        if (
+          enhancementResponse.ok &&
+          typeof enhancement.enhancedPrompt === 'string' &&
+          enhancement.enhancedPrompt.trim()
+        ) {
+          generationPrompt = enhancement.enhancedPrompt.trim();
+        } else {
+          console.warn('Using original image prompt:', enhancement.error);
+        }
+      } catch (enhancementError) {
+        console.warn('Prompt enhancement unavailable; using original prompt.');
+      }
+
+      progressStatus.textContent = 'Submitting your image request...';
+
+      const submitResponse = await fetch('/images/generate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${novaiaToken}`
+        },
+        body: JSON.stringify({ prompt: generationPrompt })
+      });
+
+      const submitted = await submitResponse.json();
+
+      if (!submitResponse.ok || !submitted.jobId) {
+        throw new Error(submitted.error || 'Image generation could not start.');
+      }
+
+      let data = null;
+
+      for (let attempt = 0; attempt < 180; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 2000));
+
+        const progressResponse = await fetch(
+          `/images/progress/${encodeURIComponent(submitted.jobId)}`,
+          {
+            headers: {
+              'Authorization': `Bearer ${novaiaToken}`
+            }
+          }
+        );
+
+        const progress = await progressResponse.json();
+
+        if (!progressResponse.ok) {
+          throw new Error(progress.error || 'Could not check image progress.');
+        }
+
+        if (progress.done && progress.image) {
+          data = progress;
+          break;
+        }
+
+        if (progress.processing) {
+          progressStatus.textContent = 'Creating your image...';
+        } else if (Number.isInteger(progress.queuePosition)) {
+          progressStatus.textContent =
+            `Waiting in queue · Position ${progress.queuePosition}`;
+        } else {
+          progressStatus.textContent = 'Waiting for an available image worker...';
+        }
+      }
+
+      if (!data) {
+        throw new Error('Image generation is taking too long. Please try again.');
+      }
+
+      progressStatus.textContent = 'Your image is ready.';
+
+      const image = document.createElement('img');
+      image.src = data.image;
+      image.alt = message;
+      image.style.display = 'block';
+      image.className = 'generated-image';
+      image.style.width = '100%';
+      image.style.height = 'auto';
+      image.style.borderRadius = '12px';
+
+      const placeholder = progressPanel.querySelector('.image-placeholder');
+      if (placeholder) placeholder.replaceWith(image);
+
+      progressPanel.style.maxWidth = '520px';
+      return;
+    }
+
+    if (!activeConversationId) {
+      const chatResponse = await fetch('/history', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${novaiaToken}`
+        }
+      });
+
+      const chatData = await chatResponse.json();
+
+      if (!chatResponse.ok) {
+        throw new Error(chatData.error || 'Could not create conversation.');
+      }
+
+      activeConversationId = chatData.id;
+    }
+
+
+    const responseStyle = localStorage.getItem('naivora_response_style') || 'detailed';
+    const preferredLanguage = localStorage.getItem('naivora_language') || 'English';
+
+    const detailInstruction = {
+      detailed: 'Give comprehensive explanations with useful details, examples, and clear steps.',
+      balanced: 'Give clear, balanced answers with enough detail to explain the topic.',
+      concise: 'Give short, direct answers while preserving essential information.'
+    }[responseStyle];
+
+    const requestMessage = `[Response preference: ${detailInstruction} Reply in ${preferredLanguage}, unless I explicitly request another language.]\n\n${message}`;
+
+    const response = await fetch('/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${novaiaToken}`
+      },
+      body: JSON.stringify({
+        message: requestMessage,
+        conversationId: activeConversationId
+      })
+    });
+
+    if (response.status === 401) {
+      localStorage.removeItem('novaia_token');
+      window.location.href = '/account.html';
+      return;
+    }
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || 'AI response failed.');
+    }
+
+    if (!response.body) {
+      throw new Error('Streaming is not supported by this browser.');
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let reply = '';
+
+    const streamRow = document.createElement('div');
+    streamRow.className = 'message';
+
+    const streamMark = document.createElement('div');
+    streamMark.className = 'bot-mark';
+    streamMark.textContent = '✳';
+
+    const streamAnswer = document.createElement('div');
+    streamAnswer.className = 'answer';
+
+    streamRow.append(streamMark, streamAnswer);
+    thread.appendChild(streamRow);
+
+    function processStreamLine(line) {
+      if (!line.trim()) return;
+
+      const item = JSON.parse(line);
+
+      if (item.token) {
+        reply += item.token;
+        if (window.marked && window.DOMPurify) {
+          streamAnswer.innerHTML = DOMPurify.sanitize(marked.parse(reply));
+        } else {
+          streamAnswer.textContent = reply;
+        }
+      }
+
+      if (item.error) {
+        throw new Error(item.error);
+      }
+    }
+
+    while (true) {
+      const { value, done } = await reader.read();
+
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+
+      for (const line of lines) {
+        processStreamLine(line);
+      }
+    }
+
+    buffer += decoder.decode();
+
+    if (buffer.trim()) {
+      processStreamLine(buffer);
+    }
+
+    if (!reply) {
+      throw new Error('The AI returned an empty response.');
+    }
+
+    streamRow.remove();
+    addAssistantMessage(reply, { prompt: message });
+
+    const finalAnswer = thread.lastElementChild;
+    if (finalAnswer) {
+      const answerTop = finalAnswer.offsetTop;
+      workArea.scrollTo({
+        top: Math.max(0, answerTop - 12),
+        behavior: 'smooth'
+      });
+    }
+
+  } catch (error) {
+    clearInterval(imageProgressTimer);
+
+    if (imageProgressPanel) {
+      imageProgressPanel.classList.add('error');
+      const status = imageProgressPanel.parentElement?.querySelector('.progress-status');
+      if (status) status.textContent = error.message || 'Image generation failed. Please try again.';
+      const placeholder = imageProgressPanel.querySelector('.image-placeholder');
+      if (placeholder) {
+        placeholder.classList.add('failed');
+        placeholder.style.animation = 'none';
+        placeholder.style.setProperty('--image-generation-failed', '1');
+      }
+    } else {
+      addAssistantMessage(error.message || 'Something went wrong. Please try again.');
+    }
+  } finally {
+    loading.remove();
+    requestAnimationFrame(() => {
+      workArea.scrollTop = Math.max(0, thread.scrollHeight - workArea.clientHeight);
+    });
+  }
+}
+
+
+function showSection(action, title, description, content) {
+    document.querySelector('.main').classList.add('section-mode');
+    thread.style.display = 'none';
+    sectionView.hidden = false;
+
+    sectionView.innerHTML = `
+      <h1>${title}</h1>
+      <p class="section-description">${description}</p>
+      ${content}
+    `;
+
+    document.querySelectorAll('.sidebar [data-action]').forEach(button => {
+      button.classList.toggle('active', button.dataset.action === action);
+    });
+
+    if (window.innerWidth <= 720) {
+      sidebar.classList.remove('open');
+    }
+}
+
+function openSidebarPage(action) {
+    const pages = {
+      discover: {
+        title: 'Discover',
+        description: 'Explore ideas, learn new things, and discover what NAIVORA can help you accomplish.',
+        content: `
+          <div class="section-grid">
+            <div class="section-card"><h3>Learn something new</h3><p>Explore science, technology, history, mathematics, and more.</p><button class="section-action" data-discover-prompt="Teach me something fascinating about science with simple explanations and examples.">Explore learning</button></div>
+            <div class="section-card"><h3>Writing and creativity</h3><p>Develop ideas, write clearly, and create original content.</p><button class="section-action" data-discover-prompt="Help me develop a creative idea and turn it into a detailed plan.">Explore creativity</button></div>
+            <div class="section-card"><h3>Problem solving</h3><p>Work through difficult questions with clear, step-by-step explanations.</p><button class="section-action" data-discover-prompt="Show me how to solve a difficult problem step by step.">Solve a problem</button></div>
+            <div class="section-card"><h3>Technology and coding</h3><p>Understand programming, build software, and learn technical skills.</p><button class="section-action" data-discover-prompt="Teach me programming from the beginning with practical examples.">Explore technology</button></div>
+          </div>`
+      },
+      library: {
+        title: 'Knowledge Library',
+        description: 'A space for your reference materials and knowledge.',
+        content: `<div class="section-card">
+          <h3>Your knowledge library</h3>
+          <p>Upload and manage your reference documents in one place.</p>
+          <input id="libraryFileInput" type="file" accept=".pdf,.txt,image/jpeg,image/png,image/webp" hidden>
+          <button class="section-action" id="libraryUploadButton">＋ Upload a document</button>
+          <div id="libraryDocumentList" style="margin-top:20px;">
+            <p>Loading your documents...</p>
+          </div>
+        </div>`
+      },
+      projects: {
+        title: 'Projects',
+        description: 'Organize your work, ideas, and ongoing goals.',
+        content: `<div class="section-card">
+  <h3>Your projects workspace</h3>
+  <p>Create projects to organize your work, ideas, and goals.</p>
+  <input id="projectNameInput" type="text" placeholder="Enter a project name" maxlength="100">
+  <textarea id="projectDescriptionInput" placeholder="Describe your project (optional)" rows="3"></textarea>
+  <button class="section-action" id="createProjectButton">＋ Create project</button>
+  <div id="projectList" style="margin-top:20px;">
+    <p>Your projects will appear here.</p>
+  </div>
+</div>`
+      },
+      settings: {
+        title: 'Preferences',
+        description: 'Personalize the appearance and experience of NAIVORA.',
+        content: `<div class="section-grid">
+  <div class="section-card">
+    <h3>Appearance</h3>
+    <p>Choose how NAIVORA looks on your device.</p>
+    <button class="section-action" id="sectionThemeButton">Switch light / dark theme</button>
+  </div>
+  <div class="section-card">
+    <h3>Response preferences</h3>
+    <p>Choose how NAIVORA explains answers.</p>
+    <label for="responseStyle">Response detail</label>
+    <select id="responseStyle" class="section-action">
+      <option value="detailed">Detailed explanations</option>
+      <option value="balanced">Balanced answers</option>
+      <option value="concise">Short answers</option>
+    </select>
+  </div>
+  <div class="section-card">
+    <h3>Text size</h3>
+    <p>Choose a comfortable reading size.</p>
+    <select id="preferenceTextSize" class="section-action">
+      <option value="16">Normal</option>
+      <option value="18">Large</option>
+      <option value="20">Extra large</option>
+    </select>
+  </div>
+  <div class="section-card">
+    <h3>Language</h3>
+    <p>Choose your preferred language for NAIVORA responses.</p>
+    <select id="preferenceLanguage" class="section-action">
+      <option value="English">English</option>
+      <option value="French">French</option>
+      <option value="Spanish">Spanish</option>
+      <option value="Swahili">Swahili</option>
+      <option value="Arabic">Arabic</option>
+    </select>
+  </div>
+  <div class="section-card">
+    <h3>Voice and sound</h3>
+    <p>Control spoken responses.</p>
+    <label><input type="checkbox" id="voiceRepliesEnabled"> Enable read-aloud responses</label>
+  </div>
+</div>`
+      },
+      video: {
+        title: 'Video Studio',
+        description: 'Create videos from your ideas with NAIVORA.',
+        content: `<div class="section-card">
+          <h3>AI Video Generation</h3>
+          <p>Describe the video you want to create.</p>
+          <textarea id="videoPrompt" rows="5" maxlength="2000" placeholder="Describe your video idea..."></textarea>
+          <p id="videoProviderStatus" role="status">Video generation is experimental. The provider is not connected yet.</p>
+          <button class="section-action" id="generateVideoButton" disabled>Generate video — coming soon</button>
+        </div>`
+      },
+      help: {
+        title: 'Support Centre',
+        description: 'Find guidance for using NAIVORA.',
+        content: `<div class="section-grid">
+          <div class="section-card"><h3>Starting a conversation</h3><p>Select New Session and type your question in the message box.</p></div>
+          <div class="section-card"><h3>Finding past conversations</h3><p>Use Recent Activity in the sidebar to search and reopen saved conversations.</p></div>
+          <div class="section-card"><h3>Voice input</h3><p>Use the microphone button and allow your browser to access the microphone.</p></div>
+          <div class="section-card"><h3>Getting help</h3><p>Ask NAIVORA directly whenever you need an explanation or assistance.</p></div>
+        </div>`
+      }
+    };
+
+    const page = pages[action];
+    if (!page) return;
+
+    showSection(action, page.title, page.description, page.content);
+
+    if (action === 'library') {
+      const list = sectionView.querySelector('#libraryDocumentList');
+      const uploadButton = sectionView.querySelector('#libraryUploadButton');
+      const fileInput = sectionView.querySelector('#libraryFileInput');
+
+      uploadButton?.addEventListener('click', () => fileInput?.click());
+
+      async function loadLibraryDocuments() {
+        try {
+          const response = await fetch('/uploads', {
+            headers: { 'Authorization': `Bearer ${novaiaToken}` }
+          });
+          if (!response.ok) throw new Error('Could not load your documents.');
+
+          const data = await response.json();
+          const documents = data.documents || [];
+
+          if (!documents.length) {
+            list.innerHTML = '<p>Your library is empty. Upload a document to get started.</p>';
+            return;
+          }
+
+          list.innerHTML = documents.map(doc => `
+            <div class="section-card" style="margin-top:12px;">
+              <strong>${escapeHTML(doc.filename)}</strong>
+              <p>${(doc.size / 1024).toFixed(1)} KB · ${escapeHTML(doc.mimetype)}</p>
+              <button class="section-action" data-download="${doc.id}">Download</button>
+              <button class="section-action" data-delete="${doc.id}">Delete</button>
+            </div>
+          `).join('');
+        } catch (error) {
+          list.textContent = error.message;
+        }
+      }
+
+      fileInput?.addEventListener('change', async () => {
+        const file = fileInput.files[0];
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+          const response = await fetch('/uploads', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${novaiaToken}` },
+            body: formData
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || result.message || 'Upload failed.');
+          notify('Document saved successfully.');
+          await loadLibraryDocuments();
+        } catch (error) {
+          notify(error.message);
+        } finally {
+          fileInput.value = '';
+        }
+      });
+
+      list?.addEventListener('click', async event => {
+        const downloadId = event.target.dataset.download;
+        const deleteId = event.target.dataset.delete;
+
+        try {
+          if (downloadId) {
+            const response = await fetch(`/uploads/${downloadId}/download`, {
+              headers: { 'Authorization': `Bearer ${novaiaToken}` }
+            });
+            if (!response.ok) throw new Error('Download failed.');
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'document';
+            link.click();
+            URL.revokeObjectURL(url);
+          }
+
+          if (deleteId) {
+            if (!confirm('Delete this document permanently?')) return;
+            const response = await fetch(`/uploads/${deleteId}`, {
+              method: 'DELETE',
+              headers: { 'Authorization': `Bearer ${novaiaToken}` }
+            });
+            if (!response.ok) throw new Error('Could not delete this document.');
+            notify('Document deleted.');
+            await loadLibraryDocuments();
+          }
+        } catch (error) {
+          notify(error.message);
+        }
+      });
+
+      loadLibraryDocuments();
+    }
+
+
+    if (action === 'projects') {
+      const nameInput = sectionView.querySelector('#projectNameInput');
+      const descriptionInput = sectionView.querySelector('#projectDescriptionInput');
+      const createButton = sectionView.querySelector('#createProjectButton');
+      const projectList = sectionView.querySelector('#projectList');
+
+      async function loadProjects() {
+        try {
+          const response = await fetch('/projects', {
+            headers: { 'Authorization': `Bearer ${novaiaToken}` }
+          });
+          if (!response.ok) throw new Error('Could not load projects.');
+
+          const data = await response.json();
+          const projects = data.projects || [];
+
+          if (!projects.length) {
+            projectList.innerHTML = '<p>No projects yet. Create your first project above.</p>';
+            return;
+          }
+
+          projectList.innerHTML = projects.map(project => `
+            <div class="section-card" style="margin-top:12px;">
+              <h3>${escapeHTML(project.name)}</h3>
+              <p>${escapeHTML(project.description || 'No description provided.')}</p>
+              <small>Created: ${escapeHTML(project.created_at)}</small>
+            </div>
+          `).join('');
+        } catch (error) {
+          projectList.textContent = error.message;
+        }
+      }
+
+      createButton?.addEventListener('click', async () => {
+        const name = nameInput.value.trim();
+        const description = descriptionInput.value.trim();
+
+        if (!name) {
+          notify('Please enter a project name.');
+          nameInput.focus();
+          return;
+        }
+
+        createButton.disabled = true;
+
+        try {
+          const response = await fetch('/projects', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${novaiaToken}`
+            },
+            body: JSON.stringify({ name, description })
+          });
+
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || 'Could not create project.');
+
+          nameInput.value = '';
+          descriptionInput.value = '';
+          notify('Project created successfully.');
+          await loadProjects();
+        } catch (error) {
+          notify(error.message);
+        } finally {
+          createButton.disabled = false;
+        }
+      });
+
+      loadProjects();
+    }
+
+    sectionView.querySelectorAll('[data-discover-prompt]').forEach(button => {
+      button.addEventListener('click', () => {
+        const prompt = button.dataset.discoverPrompt;
+        resetChat();
+        sendMessage(prompt);
+      });
+    });
+
+    const responseStyle = sectionView.querySelector('#responseStyle');
+    const textSize = sectionView.querySelector('#preferenceTextSize');
+    const language = sectionView.querySelector('#preferenceLanguage');
+    const voiceReplies = sectionView.querySelector('#voiceRepliesEnabled');
+
+    if (responseStyle) {
+      responseStyle.value = localStorage.getItem('naivora_response_style') || 'detailed';
+      responseStyle.addEventListener('change', () => {
+        localStorage.setItem('naivora_response_style', responseStyle.value);
+        notify('Response preference saved.');
+      });
+    }
+
+    if (textSize) {
+      textSize.value = localStorage.getItem('naivora_text_size') || '16';
+      document.documentElement.style.setProperty('--naivora-answer-size', textSize.value + 'px');
+      textSize.addEventListener('change', () => {
+        localStorage.setItem('naivora_text_size', textSize.value);
+        document.documentElement.style.setProperty('--naivora-answer-size', textSize.value + 'px');
+        notify('Text size saved.');
+      });
+    }
+
+    if (language) {
+      language.value = localStorage.getItem('naivora_language') || 'English';
+      language.addEventListener('change', () => {
+        localStorage.setItem('naivora_language', language.value);
+        notify('Language preference saved.');
+      });
+    }
+
+    if (voiceReplies) {
+      voiceReplies.checked = localStorage.getItem('naivora_voice_replies') === 'true';
+      voiceReplies.addEventListener('change', () => {
+        localStorage.setItem('naivora_voice_replies', voiceReplies.checked);
+        notify('Voice preference saved.');
+      });
+    }
+
+    sectionView.querySelector('#sectionThemeButton')?.addEventListener('click', () => {
+      document.getElementById('themeButton')?.click();
+    });
+}
+
+function resetChat() {
+    document.querySelector(".composer-area")?.classList.remove("compact");
+    document.querySelector('.main').classList.remove('section-mode');
+    sectionView.hidden = true;
+    thread.style.display = '';
+    document.querySelectorAll('.sidebar [data-action]').forEach(button => {
+      button.classList.toggle('active', button.dataset.action === 'new');
+    });
+
+    activeConversationId = null;
+
+  
+    thread.innerHTML = `
+      <div class="welcome" id="welcome">
+        <div class="core" aria-hidden="true">N</div>
+        <h1>NAIVORA</h1>
+        <p class="welcome-prompt">How can I help you today?</p>
+      </div>`;
+    bindPromptButtons();
+    input.value = '';
+    scrollToBottom();
+  }
+
+  function bindPromptButtons() {
+    thread.querySelectorAll('[data-prompt]').forEach(button => {
+      button.addEventListener('click', () => sendMessage(button.dataset.prompt));
+    });
+  }
+
+  document.getElementById('composer').addEventListener('submit', event => {
+    event.preventDefault();
+    sendMessage();
+  });
+
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      sendMessage();
+    }
+  });
+
+  document.getElementById('themeButton').addEventListener('click', () => {
+    const next = app.dataset.theme === 'light' ? 'dark' : 'light';
+    app.dataset.theme = next;
+    notify(next === 'light' ? 'Light theme enabled' : 'Dark theme enabled');
+  });
+
+  const hideSidebarButton = document.getElementById('hideSidebarButton');
+  const showSidebarButton = document.getElementById('showSidebarButton');
+
+  function closeSidebar() {
+    if (window.innerWidth <= 720) {
+      sidebar.classList.remove('open');
+    } else {
+      app.classList.add('sidebar-collapsed');
+      showSidebarButton.style.display = 'inline-flex';
+    }
+  }
+
+  function openSidebar() {
+    if (window.innerWidth <= 720) {
+      sidebar.classList.add('open');
+    } else {
+      app.classList.remove('sidebar-collapsed');
+      showSidebarButton.style.display = 'none';
+    }
+  }
+
+  hideSidebarButton.addEventListener('click', closeSidebar);
+  showSidebarButton.addEventListener('click', openSidebar);
+
+  document.getElementById('menuButton').addEventListener('click', () => {
+    if (window.innerWidth <= 720) {
+      sidebar.classList.toggle('open');
+    } else if (app.classList.contains('sidebar-collapsed')) {
+      openSidebar();
+    } else {
+      closeSidebar();
+    }
+  });
+
+  document.getElementById('searchButton').addEventListener('click', () => {
+    openSidebar();
+    document.getElementById('historySearch').focus();
+  });
+
+  document.getElementById('newChatButton').addEventListener('click', () => {
+    document.getElementById('moreMenu').hidden = true;
+    resetChat();
+  });
+
+  document.getElementById('moreButton').addEventListener('click', () => {
+    const menu = document.getElementById('moreMenu');
+    menu.hidden = !menu.hidden;
+  });
+
+  document.addEventListener('click', event => {
+    const menu = document.getElementById('moreMenu');
+    const button = document.getElementById('moreButton');
+    if (!menu.contains(event.target) && !button.contains(event.target)) {
+      menu.hidden = true;
+    }
+  });
+
+  document.querySelector('[data-action="new"]').addEventListener('click', resetChat);
+
+  document.querySelectorAll('[data-action]:not([data-action="new"])').forEach(button => {
+    button.addEventListener('click', () => openSidebarPage(button.dataset.action));
+  });
+
+  document.getElementById('cameraButton').addEventListener('click', () => {
+    document.getElementById('cameraInput').click();
+  });
+
+
+  document.getElementById('cameraInput').addEventListener('change', event => {
+    const photo = event.target.files[0];
+    if (!photo) return;
+
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(photo.type)) {
+      notify('Please use a JPG, PNG or WEBP photo.');
+      event.target.value = '';
+      return;
+    }
+
+    if (photo.size > 10 * 1024 * 1024) {
+      notify('Photo is too large. Maximum size is 10 MB.');
+      event.target.value = '';
+      return;
+    }
+
+    const cameraInput = event.target;
+    const previewUrl = URL.createObjectURL(photo);
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:18px;';
+
+    const panel = document.createElement('div');
+    panel.style.cssText = 'width:100%;max-width:440px;background:var(--panel,#171717);color:var(--text,#fff);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px;box-sizing:border-box;';
+
+    const heading = document.createElement('h3');
+    heading.textContent = 'Preview your photo';
+    heading.style.cssText = 'margin:0 0 14px;font-size:18px;';
+
+    const image = document.createElement('img');
+    image.src = previewUrl;
+    image.alt = 'Photo preview';
+    image.style.cssText = 'display:block;width:100%;max-height:55vh;object-fit:contain;border-radius:12px;background:#080808;';
+
+    const hint = document.createElement('p');
+    hint.textContent = 'Check your photo before sending it to NAIVORA.';
+    hint.style.cssText = 'font-size:13px;opacity:.75;margin:12px 0 16px;';
+
+    const actions = document.createElement('div');
+    actions.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
+
+    const makeButton = (label, background) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.style.cssText = `flex:1;min-width:90px;padding:12px 10px;border:0;border-radius:10px;background:${background};color:white;font-weight:600;font-size:14px;`;
+      return button;
+    };
+
+    const retakeButton = makeButton('Retake', '#555');
+    const cancelButton = makeButton('Cancel', '#733b3b');
+    const sendButton = makeButton('Send photo', '#2563eb');
+
+    const closePreview = () => {
+      overlay.remove();
+      URL.revokeObjectURL(previewUrl);
+      cameraInput.value = '';
+    };
+
+    retakeButton.addEventListener('click', () => {
+      closePreview();
+      cameraInput.click();
+    });
+
+    cancelButton.addEventListener('click', closePreview);
+
+    sendButton.addEventListener('click', async () => {
+      sendButton.disabled = true;
+      sendButton.textContent = 'Sending…';
+
+      const question = input.value.trim() || 'Please analyze this image in detail.';
+      const preferredLanguage = localStorage.getItem('naivora_language') || 'English';
+      const requestQuestion = `[Reply in ${preferredLanguage}. Give a clear, detailed analysis.]\n\n${question}`;
+
+      closePreview();
+      let loading = null;
+
+      try {
+        if (!activeConversationId) {
+          const chatResponse = await fetch('/history', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${novaiaToken}` }
+          });
+          const chatData = await chatResponse.json();
+          if (!chatResponse.ok) throw new Error(chatData.error || 'Could not create conversation.');
+          activeConversationId = chatData.id;
+        }
+
+        document.getElementById('welcome')?.remove();
+
+        const row = document.createElement('div');
+        row.className = 'message user';
+
+        const bubble = document.createElement('div');
+        bubble.className = 'user-bubble';
+
+        const chatPreview = document.createElement('img');
+        chatPreview.src = URL.createObjectURL(photo);
+        chatPreview.alt = 'Photo sent for analysis';
+        chatPreview.style.cssText = 'display:block;width:100%;max-width:320px;max-height:360px;object-fit:contain;border-radius:12px;margin-bottom:8px;';
+
+        const caption = document.createElement('div');
+        caption.textContent = question;
+
+        bubble.append(chatPreview, caption);
+        row.appendChild(bubble);
+        thread.appendChild(row);
+        input.value = '';
+
+        loading = document.createElement('div');
+        loading.className = 'message';
+        loading.innerHTML = '<div class="bot-mark">✳</div><div class="typing">NAIVORA is analyzing your photo…</div>';
+        thread.appendChild(loading);
+        scrollToBottom();
+
+        const formData = new FormData();
+        formData.append('file', photo);
+        formData.append('question', requestQuestion);
+        formData.append('conversationId', activeConversationId);
+
+        const response = await fetch('/image-analysis/analyze', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${novaiaToken}` },
+          body: formData
+        });
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Image analysis failed.');
+        if (!data.answer) throw new Error('NAIVORA returned an empty analysis.');
+
+        loading.remove();
+        loading = null;
+        addAssistantMessage(data.answer);
+        scrollToBottom();
+        loadConversationHistory();
+
+      } catch (error) {
+        loading?.remove();
+        notify(error.message || 'Could not analyze this photo.');
+      }
+    });
+
+    actions.append(retakeButton, cancelButton, sendButton);
+    panel.append(heading, image, hint, actions);
+    overlay.appendChild(panel);
+    document.body.appendChild(overlay);
+  });
+
+  document.getElementById('attachButton').addEventListener('click', () => {
+    document.getElementById('fileInput').click();
+  });
+
+  document.getElementById('fileInput').addEventListener('change', async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (file.size > 10 * 1024 * 1024) {
+      notify('File is too large. Maximum size is 10 MB.');
+      event.target.value = '';
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      notify('Uploading ' + file.name + '...');
+      const response = await fetch('/uploads', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${novaiaToken}`
+        },
+        body: formData
+      });
+
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || result.message || 'Upload failed.');
+      }
+
+      notify('Document saved successfully: ' + file.name);
+    } catch (error) {
+      notify(error.message || 'Document upload failed.');
+    } finally {
+      event.target.value = '';
+    }
+  });
+  document.getElementById('toolsButton').addEventListener('click', () => {
+    notify('Planned tools: Research, Writing, Image generation and Data analysis.');
+  });
+  let voiceRecognition = null;
+  const voiceButton = document.getElementById('voiceButton');
+
+  voiceButton.addEventListener('click', () => {
+    if (voiceRecognition) {
+      voiceRecognition.stop();
+      return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      notify('Voice input is not supported here. Please try Chrome on Android.');
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    let speechResultReceived = false;
+    voiceRecognition = recognition;
+    const voiceLanguage = localStorage.getItem('naivora_language') || 'English';
+    const voiceLanguageCodes = {
+      English: 'en-US',
+      French: 'fr-FR',
+      Spanish: 'es-ES',
+      Swahili: 'sw-KE',
+      Arabic: 'ar-SA'
+    };
+    recognition.lang = voiceLanguageCodes[voiceLanguage] || navigator.language || 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      voiceButton.classList.add('listening');
+      voiceButton.setAttribute('aria-label', 'Stop voice input');
+      voiceButton.title = 'Listening... Tap to stop';
+      notify('Listening. Speak now.');
+    };
+
+    recognition.onresult = event => {
+      speechResultReceived = true;
+      const transcript = event.results[0][0].transcript.trim();
+      if (transcript) {
+        input.value = input.value.trim()
+          ? input.value.trim() + ' ' + transcript
+          : transcript;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.focus();
+      }
+    };
+
+    recognition.onerror = event => {
+      const messages = {
+        'not-allowed': 'Microphone permission was denied. Allow microphone access in your browser.',
+        'no-speech': 'No speech was detected. Please try again.',
+        'network': 'Voice recognition needs a working internet connection.',
+        'audio-capture': 'No microphone was detected.'
+      };
+      notify(messages[event.error] || 'Voice input could not start. Please try again.');
+    };
+
+    recognition.onnomatch = () => {
+      notify('Speech was heard, but the browser could not recognize the words.');
+    };
+
+    recognition.onend = () => {
+      if (!speechResultReceived) {
+        notify('Voice recognition ended without receiving any words. Check your browser speech recognition support and internet connection.');
+      }
+      voiceButton.classList.remove('listening');
+      voiceButton.setAttribute('aria-label', 'Start voice input');
+      voiceButton.title = 'Speak to NAIVORA';
+      if (voiceRecognition === recognition) voiceRecognition = null;
+    };
+
+    try {
+      recognition.start();
+    } catch (error) {
+      voiceRecognition = null;
+      notify('Could not start the microphone. Please try again.');
+    }
+  });
+
+  bindPromptButtons();
+})();
+</script>
+</body>
+</html>
