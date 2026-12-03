@@ -1615,7 +1615,7 @@ app.get("/health", (req, res) => {
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "public", "index.html"));
 });
-
+app.use("/api/youtube", youtubeRouter);
 app.use("/api/teams", createTeamsRouter({ db, authenticate, generateWithFallback }));
 
 app.use(express.static(path.join(__dirname, "public")));
@@ -1636,7 +1636,6 @@ app.use((error, req, res, next) => {
         error: "An unexpected server error occurred."
     });
 });
-app.use("/api/youtube", youtubeRouter);
 
 app.listen(PORT, "0.0.0.0", () => {
     console.log("NAIVORA AI v2.0 is running on port " + PORT);
