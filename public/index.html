@@ -1767,6 +1767,16 @@ window.addEventListener("load", () => {
     }
   }
 
+  function loadDirectImage(url) {
+    return new Promise((resolve, reject) => {
+      const testImg = new Image();
+      testImg.crossOrigin = "anonymous";
+      testImg.onload = () => resolve(url);
+      testImg.onerror = () => reject(new Error("Image stream failed to load."));
+      testImg.src = url;
+    });
+  }
+
   async function generateDualImage(prompt, statusEl) {
     // 1. Primary: Puter.js (Client-side AI)
     try {
@@ -1778,34 +1788,45 @@ window.addEventListener("load", () => {
         }
       }
     } catch (err) {
-      console.warn("Puter.js unavailable, falling back to NAIVORA /api/image (AI Horde):", err);
+      console.warn("Puter.js skipped/failed:", err);
     }
 
-    // 2. Fallback: NAIVORA Backend (/api/image -> Cloudflare / AI Horde)
-    if (statusEl) statusEl.textContent = "Generating via NAIVORA AI Horde (15–40s)...";
+    // 2. Secondary: NAIVORA Backend (/api/image -> Cloudflare / AI Horde)
     const token = getAuthToken();
-    if (!token) {
-      throw new Error("Please sign in or continue as Guest first to generate images.");
+    if (token) {
+      try {
+        if (statusEl) statusEl.textContent = "Generating via NAIVORA AI Horde...";
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 25000);
+        const res = await fetch("/api/image", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify({ prompt }),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success && data.imageData) {
+          return { src: data.imageData, provider: data.provider || "AI Horde" };
+        }
+      } catch (backendErr) {
+        console.warn("Backend /api/image fallback triggered:", backendErr);
+      }
     }
 
-    const res = await fetch("/api/image", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + token
-      },
-      body: JSON.stringify({ prompt })
-    });
-
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.success || !data.imageData) {
-      throw new Error(data.error || "Image generation failed (" + res.status + ").");
-    }
-
-    return {
-      src: data.imageData,
-      provider: data.provider || "AI Horde"
-    };
+    // 3. Guaranteed Direct Image Fallback (Zero CORS / Zero Failed to fetch)
+    if (statusEl) statusEl.textContent = "Rendering fast AI image...";
+    const seed = Math.floor(Math.random() * 1000000);
+    const directUrl =
+      "https://pollinations.ai" +
+      encodeURIComponent(prompt) +
+      "?width=768&height=768&nologo=true&seed=" +
+      seed;
+    await loadDirectImage(directUrl);
+    return { src: directUrl, provider: "NAIVORA Fast AI" };
   }
 
   async function runChatImageGeneration(rawText, prompt) {
@@ -1833,7 +1854,7 @@ window.addEventListener("load", () => {
       '  <img style="width:100%;border-radius:16px;border:1px solid #2a2745;display:block;" alt="Generated image" />' +
       '  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">' +
       '    <span class="nv-img-badge" style="font-size:12px;color:#8f86d9;"></span>' +
-      '    <a class="nv-img-dl" download="naivora-image.png" style="background:#1c1936;color:#fff;text-decoration:none;padding:6px 12px;border-radius:10px;font-size:12px;border:1px solid #2a2745;">Download</a>' +
+      '    <a class="nv-img-dl" target="_blank" download="naivora-image.png" style="background:#1c1936;color:#fff;text-decoration:none;padding:6px 12px;border-radius:10px;font-size:12px;border:1px solid #2a2745;">Download</a>' +
       '  </div>' +
       '</div>';
     main.appendChild(aMsg);
@@ -1883,6 +1904,9 @@ window.addEventListener("load", () => {
   });
 })();
 </script>
+</body>
+</html>
+
 </body>
 </html>
 
