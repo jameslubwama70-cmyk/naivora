@@ -1729,6 +1729,30 @@ renderUser();if(!user)showAuth();else refreshSubscriptionStatus();handleFlutterw
 render();
 })();
 </script>
+
+ <script>
+window.addEventListener("load", () => {
+  const logoSrc = document.getElementById("logo")?.src;
+  if (!logoSrc) return;
+  const manifest = {
+    name: "NAIVORA",
+    short_name: "NAIVORA",
+    start_url: location.origin + "/",
+    display: "standalone",
+    background_color: "#000000",
+    theme_color: "#000000",
+    icons: [{ src: logoSrc, sizes: "512x512", type: "image/png" }]
+  };
+  const link = document.createElement("link");
+  link.rel = "manifest";
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
+  document.head.appendChild(link);
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }
+});
+</script>
+
 </body>
 </html>
 
