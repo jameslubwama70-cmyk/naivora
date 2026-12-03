@@ -1777,8 +1777,113 @@ window.addEventListener("load", () => {
     });
   }
 
+  // Full-Screen Image Viewer with Back, Share, and Download icons
+  function ensureFullScreenViewer() {
+    let viewer = document.getElementById("nvFsViewer");
+    if (viewer) return viewer;
+
+    viewer = document.createElement("div");
+    viewer.id = "nvFsViewer";
+    viewer.style.cssText =
+      "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.96);z-index:9999;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);";
+
+    viewer.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(11,10,22,0.9);border-bottom:1px solid #2a2745;">' +
+      '  <button type="button" id="nvFsBack" aria-label="Back" style="width:42px;height:42px;border-radius:14px;background:#0d0c1c;border:1.5px solid #2a2745;color:#fff;display:grid;place-items:center;cursor:pointer;">' +
+      '    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>' +
+      '  </button>' +
+      '  <span id="nvFsTitle" style="font-size:13px;color:#8f86d9;font-weight:600;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">NAIVORA Image</span>' +
+      '  <div style="display:flex;gap:8px;">' +
+      '    <button type="button" id="nvFsShare" aria-label="Share" style="width:42px;height:42px;border-radius:14px;background:#0d0c1c;border:1.5px solid #2a2745;color:#fff;display:grid;place-items:center;cursor:pointer;">' +
+      '      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>' +
+      '    </button>' +
+      '    <button type="button" id="nvFsDownload" aria-label="Download" style="width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#8a2bff,#4a3df0);border:0;color:#fff;display:grid;place-items:center;cursor:pointer;">' +
+      '      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>' +
+      '    </button>' +
+      '  </div>' +
+      '</div>' +
+      '<div id="nvFsStage" style="flex:1;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;">' +
+      '  <img id="nvFsImg" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,0.8);" alt="Full screen image" />' +
+      '</div>';
+
+    document.body.appendChild(viewer);
+
+    const closeViewer = () => {
+      viewer.style.display = "none";
+    };
+
+    viewer.querySelector("#nvFsBack").onclick = closeViewer;
+    viewer.querySelector("#nvFsStage").onclick = (e) => {
+      if (e.target.id === "nvFsStage") closeViewer();
+    };
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && viewer.style.display === "flex") closeViewer();
+    });
+
+    viewer.querySelector("#nvFsDownload").onclick = async () => {
+      const src = viewer.dataset.src;
+      if (!src) return;
+      try {
+        const res = await fetch(src);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = "naivora-image-" + Date.now() + ".png";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+      } catch {
+        const a = document.createElement("a");
+        a.href = src;
+        a.target = "_blank";
+        a.download = "naivora-image.png";
+        a.click();
+      }
+    };
+
+    viewer.querySelector("#nvFsShare").onclick = async () => {
+      const src = viewer.dataset.src;
+      const prompt = viewer.dataset.prompt || "Generated with NAIVORA AI";
+      if (!src) return;
+      try {
+        if (navigator.share) {
+          const res = await fetch(src);
+          const blob = await res.blob();
+          const file = new File([blob], "naivora-image.png", { type: blob.type || "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: "NAIVORA AI Image", text: prompt, files: [file] });
+            return;
+          }
+          await navigator.share({ title: "NAIVORA AI Image", text: prompt, url: src.startsWith("http") ? src : location.href });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+      try {
+        await navigator.clipboard.writeText(src.startsWith("http") ? src : location.href);
+        alert("Link copied to clipboard!");
+      } catch {
+        alert("Use the Download button to save and share this image.");
+      }
+    };
+
+    return viewer;
+  }
+
+  function openFullScreenImage(src, prompt) {
+    const viewer = ensureFullScreenViewer();
+    viewer.dataset.src = src;
+    viewer.dataset.prompt = prompt || "NAIVORA Image";
+    viewer.querySelector("#nvFsImg").src = src;
+    viewer.querySelector("#nvFsTitle").textContent = prompt || "NAIVORA Image";
+    viewer.style.display = "flex";
+  }
+
   async function generateDualImage(prompt, statusEl) {
-    // 1. Primary: Puter.js (Client-side AI)
+    // 1. Primary: Puter.js
     try {
       if (statusEl) statusEl.textContent = "Generating image with Puter AI...";
       if (typeof puter !== "undefined" && puter.ai && typeof puter.ai.txt2img === "function") {
@@ -1817,7 +1922,7 @@ window.addEventListener("load", () => {
       }
     }
 
-    // 3. Guaranteed Direct Image Fallback (Zero CORS / Zero Failed to fetch)
+    // 3. Direct Image Fallback
     if (statusEl) statusEl.textContent = "Rendering fast AI image...";
     const seed = Math.floor(Math.random() * 1000000);
     const directUrl =
@@ -1851,10 +1956,10 @@ window.addEventListener("load", () => {
     aMsg.innerHTML =
       '<div class="nv-img-status" style="color:#8f86d9;font-size:13px;margin-bottom:8px;">Preparing image...</div>' +
       '<div class="nv-img-wrap" style="display:none;max-width:420px;">' +
-      '  <img style="width:100%;border-radius:16px;border:1px solid #2a2745;display:block;" alt="Generated image" />' +
+      '  <img style="width:100%;border-radius:16px;border:1px solid #2a2745;display:block;cursor:zoom-in;" alt="Generated image" title="Tap for full screen" />' +
       '  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">' +
       '    <span class="nv-img-badge" style="font-size:12px;color:#8f86d9;"></span>' +
-      '    <a class="nv-img-dl" target="_blank" download="naivora-image.png" style="background:#1c1936;color:#fff;text-decoration:none;padding:6px 12px;border-radius:10px;font-size:12px;border:1px solid #2a2745;">Download</a>' +
+      '    <span style="font-size:12px;color:#8f86d9;">Tap image for full screen</span>' +
       '  </div>' +
       '</div>';
     main.appendChild(aMsg);
@@ -1864,46 +1969,11 @@ window.addEventListener("load", () => {
     const wrapEl = aMsg.querySelector(".nv-img-wrap");
     const imgEl = aMsg.querySelector("img");
     const badgeEl = aMsg.querySelector(".nv-img-badge");
-    const dlEl = aMsg.querySelector(".nv-img-dl");
 
     try {
       const result = await generateDualImage(prompt, statusEl);
       imgEl.src = result.src;
-      dlEl.href = result.src;
-      badgeEl.textContent = "Created with " + result.provider;
-      statusEl.style.display = "none";
-      wrapEl.style.display = "block";
-    } catch (err) {
-      statusEl.style.color = "#ff7a9c";
-      statusEl.textContent = "Could not generate image: " + (err.message || err);
-    }
-    main.scrollTop = main.scrollHeight;
-  }
 
-  function handleSendIntercept(e) {
-    const inp = document.getElementById("inp");
-    if (!inp) return;
-    const raw = inp.value.trim();
-    const match = raw.match(IMAGE_TRIGGER);
-    if (!match) return;
-
-    e.stopImmediatePropagation();
-    e.preventDefault();
-    runChatImageGeneration(raw, match[1].trim());
-  }
-
-  window.addEventListener("DOMContentLoaded", () => {
-    const sendBtn = document.getElementById("send");
-    const inp = document.getElementById("inp");
-    if (sendBtn) sendBtn.addEventListener("click", handleSendIntercept, true);
-    if (inp) {
-      inp.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" && !e.shiftKey) handleSendIntercept(e);
-      }, true);
-    }
-  });
-})();
-</script>
 </body>
 </html>
 
