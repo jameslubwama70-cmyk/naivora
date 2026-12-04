@@ -1,5 +1,27 @@
+const dns = require("dns");
+dns.setDefaultResultOrder("ipv4first");
+
 const express = require("express");
+const https = require("https");
 const router = express.Router();
+
+function fetchJsonIPv4(url) {
+  return new Promise((resolve, reject) => {
+    https
+      .get(url, { family: 4 }, (res) => {
+        let body = "";
+        res.on("data", (chunk) => (body += chunk));
+        res.on("end", () => {
+          try {
+            resolve({ status: res.statusCode, data: JSON.parse(body) });
+          } catch (e) {
+            reject(new Error("Invalid JSON from YouTube"));
+          }
+        });
+      })
+      .on("error", reject);
+  });
+}
 
 router.get("/search", async (req, res) => {
   const query = (req.query.q || "").trim();
@@ -14,17 +36,16 @@ router.get("/search", async (req, res) => {
 
   try {
     const url = `https://googleapis.com{encodeURIComponent(query)}&key=${encodeURIComponent(apiKey)}`;
-    const response = await fetch(url);
-    const data = await response.json();
+    const { status, data } = await fetchJsonIPv4(url);
 
-    if (!response.ok) {
-      return res.status(response.status).json({
+    if (status < 200 || status >= 300) {
+      return res.status(status).json({
         success: false,
         error: data.error?.message || "YouTube API error"
       });
     }
 
-    const videos = (data.items || []).map(item => ({
+    const videos = (data.items || []).map((item) => ({
       videoId: item.id.videoId,
       title: item.snippet.title,
       thumbnail: item.snippet.thumbnails?.high?.url,
@@ -33,10 +54,10 @@ router.get("/search", async (req, res) => {
 
     res.json({ success: true, videos });
   } catch (err) {
-    console.error("YouTube fetch error:", err.cause || err);
+    console.error("YouTube HTTPS error:", err);
     res.status(500).json({
       success: false,
-      error: err.cause?.code || err.cause?.message || err.message || "fetch failed"
+      error: err.code || err.message || "YouTube request failed"
     });
   }
 });
