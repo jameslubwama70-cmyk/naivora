@@ -1,9 +1,5 @@
 const express = require("express");
-const dns = require("dns");
 const router = express.Router();
-
-// Force IPv4 so Render doesn't fail trying to reach Google over IPv6
-dns.setDefaultResultOrder("ipv4first");
 
 router.get("/search", async (req, res) => {
     const query = req.query.q;
@@ -18,15 +14,18 @@ router.get("/search", async (req, res) => {
     }
 
     try {
-        const url = `https://googleapis.com{encodeURIComponent(query)}&key=${apiKey.trim()}`;
-        
+        const url = "https://googleapis.com" 
+            + encodeURIComponent(query) 
+            + "&key=" 
+            + apiKey.trim();
+
         const response = await fetch(url);
         const data = await response.json();
 
         if (!response.ok) {
-            return res.status(response.status).json({ 
-                success: false, 
-                error: data.error?.message || "YouTube API rejected the request." 
+            return res.status(response.status).json({
+                success: false,
+                error: data.error?.message || "YouTube API rejected the request."
             });
         }
 
@@ -39,9 +38,9 @@ router.get("/search", async (req, res) => {
 
         res.json({ success: true, videos });
     } catch (error) {
-        res.status(500).json({ 
-            success: false, 
-            error: error.cause?.message || error.message 
+        res.status(500).json({
+            success: false,
+            error: error.cause?.message || error.message
         });
     }
 });
