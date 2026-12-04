@@ -26,11 +26,12 @@ router.get("/search", (req, res) => {
         key: apiKey.trim()
     });
 
-    const options = {
-        hostname: "https://googleapis.com",
+        const options = {
+        hostname: "www.googleapis.com",
         path: "/youtube/v3/search?" + params.toString(),
         method: "GET"
     };
+
 
     const request = https.request(options, (response) => {
         let rawData = "";
