@@ -36,6 +36,15 @@ router.get("/search", async (req, res) => {
 
         res.json({ success: true, videos });
     } catch (error) {
+
+          } catch (error) {
+    console.error("YouTube fetch error:", error.cause || error);
+    res.status(500).json({
+      success: false,
+      error: error.cause?.message || error.message || "fetch failed"
+    });
+  }
+
         res.status(500).json({ success: false, error: error.message || "Search failed." });
     }
 });
