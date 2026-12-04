@@ -14,10 +14,15 @@ router.get("/search", async (req, res) => {
     }
 
     try {
-        const url = "https://googleapis.com" 
-            + encodeURIComponent(query) 
-            + "&key=" 
-            + apiKey.trim();
+        const params = new URLSearchParams({
+            part: "snippet",
+            type: "video",
+            maxResults: "15",
+            q: query,
+            key: apiKey.trim()
+        });
+
+        const url = "https://googleapis.com?" + params.toString();
 
         const response = await fetch(url);
         const data = await response.json();
@@ -38,9 +43,10 @@ router.get("/search", async (req, res) => {
 
         res.json({ success: true, videos });
     } catch (error) {
+        console.error("YouTube search error:", error.message);
         res.status(500).json({
             success: false,
-            error: error.cause?.message || error.message
+            error: "Failed to connect to YouTube."
         });
     }
 });
