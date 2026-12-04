@@ -38,9 +38,7 @@ app.use(helmet({ contentSecurityPolicy: false }));
 
 app.use(cors({
     origin(origin, callback) {
-        // Same-origin requests do not need CORS; allow only origins explicitly
-        // listed in ALLOWED_ORIGINS for cross-origin browser clients.
-        callback(null, !origin || allowedOrigins.includes(origin));
+        callback(null, true);
     }
 }));
 
