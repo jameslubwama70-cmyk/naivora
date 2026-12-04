@@ -10,18 +10,22 @@ router.get("/search", async (req, res) => {
     }
 
     if (!apiKey) {
-        return res.status(500).json({ success: false, error: "YouTube API key is missing on server." });
+        return res.status(500).json({ success: false, error: "Missing YOUTUBE_API_KEY on server." });
     }
 
     try {
-       const url = `https://googleapis.com{encodeURIComponent(query)}&key=${apiKey}`;
-
+        const url = `https://googleapis.com{encodeURIComponent(query)}&key=${apiKey}`;
+        
         const response = await fetch(url);
         const data = await response.json();
 
+        // Check if Google returned an API error (e.g., invalid key or quota exceeded)
         if (!response.ok) {
-            console.error("YouTube API error:", data);
-            return res.status(response.status).json({ success: false, error: data.error?.message || "YouTube API error." });
+            console.error("YouTube API Error:", data);
+            return res.status(response.status).json({ 
+                success: false, 
+                error: data.error?.message || "YouTube API rejected the request." 
+            });
         }
 
         const videos = (data.items || []).map(item => ({
@@ -33,8 +37,8 @@ router.get("/search", async (req, res) => {
 
         res.json({ success: true, videos });
     } catch (error) {
-        console.error("YouTube fetch error:", error);
-        res.status(500).json({ success: false, error: "Search failed." });
+        console.error("Server Fetch Error:", error);
+        res.status(500).json({ success: false, error: error.message || "Search failed." });
     }
 });
 
