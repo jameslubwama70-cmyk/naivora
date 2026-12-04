@@ -14,7 +14,8 @@ router.get("/search", async (req, res) => {
     }
 
     try {
-        const url = `https://googleapis.com{encodeURIComponent(query)}&key=${apiKey}`;
+       const url = `https://googleapis.com{encodeURIComponent(query)}&key=${apiKey}`;
+
         const response = await fetch(url);
         const data = await response.json();
 
