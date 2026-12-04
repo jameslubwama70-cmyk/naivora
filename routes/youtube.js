@@ -1,6 +1,10 @@
 const express = require("express");
 const https = require("https");
+const dns = require("dns");
 const router = express.Router();
+
+// Bypass Render's internal DNS resolver using Google and Cloudflare DNS
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 router.get("/search", (req, res) => {
     const query = req.query.q;
@@ -25,8 +29,7 @@ router.get("/search", (req, res) => {
     const options = {
         hostname: "https://googleapis.com",
         path: "/youtube/v3/search?" + params.toString(),
-        method: "GET",
-        family: 4
+        method: "GET"
     };
 
     const request = https.request(options, (response) => {
@@ -67,7 +70,7 @@ router.get("/search", (req, res) => {
     request.on("error", (err) => {
         res.status(500).json({
             success: false,
-            error: "Network error: " + (err.code || "UNKNOWN")
+            error: "Network error: " + (err.code || "UNKNOWN") + " (" + (err.hostname || "no-host") + ")"
         });
     });
 
